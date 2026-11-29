@@ -684,7 +684,7 @@ body.pv .wrap{padding-bottom:120px}
     <div class="sec-title">
       <h2>Xu hướng doanh thu theo ngày</h2>
       <div class="row">
-        <span class="note">Thứ 7, Chủ nhật tô nền vàng</span>
+        <span class="note">So với cùng thứ tuần trước · Thứ 7, Chủ nhật tô nền vàng</span>
         <button class="btn" id="trendToggle" aria-pressed="false" type="button" hidden>Xem bảng</button>
       </div>
     </div>
@@ -1330,15 +1330,17 @@ function render(){
 
   // trend
   trendData={s9,s8};if(!tEl.hidden)drawTrend();
-  {const v9=sumDaily(D.sep.bills||{},shops,31),v8=sumDaily(D.aug.bills||{},shops,31),PY0=M===1?D.cur.y-1:D.cur.y;
+  // bảng theo ngày: so doanh thu và lượt bill với CÙNG THỨ TUẦN TRƯỚC (ngày d-7; 7 ngày đầu tháng lấy ở tháng trước)
+  {const v9=sumDaily(D.sep.bills||{},shops,31),v8=sumDaily(D.aug.bills||{},shops,31),PD=(D.prev&&D.prev.dim)||31;
    const WD=['CN','T2','T3','T4','T5','T6','T7'],wd=(y,m,d)=>new Date(y,m-1,d).getDay();
-   const nb=v=>v==null?'—':f0.format(v),bv=(a,b)=>a!=null&&b?nf(0).format(a/b/1000)+'k':'—';
-   const nD=Math.max(DIM9,D.prev&&D.prev.dim||31);
-   let th=`<table class="trend-tbl"><thead><tr><th class="l">Ngày</th><th>DT T${M}</th><th>DT T${P}</th><th>± DT</th><th>Bill T${M}</th><th>Bill T${P}</th><th>Giá trị bill T${M}</th><th>Giá trị bill T${P}</th></tr></thead><tbody>`;
-   for(let i=0;i<nD;i++){const d=i+1,a=s9[i],b=s8[i],x=v9[i],y=v8[i],w9=d<=DIM9?wd(D.cur.y,M,d):-1,w8=D.prev&&d<=(D.prev.dim||31)?wd(D.prev.y,P,d):-1,we=w9===0||w9===6,we8=w8===0||w8===6;
-     th+=`<tr class="${we?'we':''}"><td class="l">${d<=DIM9?`<b>${WD[w9]}</b> ${d}/${M}`:`${d}`}</td><td>${a!=null?tr(a)+' tr':'—'}</td><td class="${we8?'we8':''}" title="${w8>=0?WD[w8]+' '+d+'/'+P:''}">${b!=null?tr(b)+' tr':'—'}</td><td class="${a!=null&&b?(a>=b?'pos':'neg'):''}">${a!=null&&b?sgn(a/b-1):''}</td><td>${nb(x)}</td><td class="${we8?'we8':''}">${nb(y)}</td><td>${bv(a,x)}</td><td class="${we8?'we8':''}">${bv(b,y)}</td></tr>`}
-   const X=tot(v9.filter(v=>v!=null)),Y=tot(v8.filter(v=>v!=null));
-   th+=`</tbody><tfoot><tr><th class="l">Tổng</th><th>${tr(cum9)} tr</th><th>${tr(aug)} tr</th><th></th><th>${f0.format(X)}</th><th>${f0.format(Y)}</th><th>${X?nf(0).format(cum9/X/1000)+'k':'—'}</th><th>${Y?nf(0).format(aug/Y/1000)+'k':'—'}</th></tr></tfoot></table>`;tTbl.innerHTML=th}
+   const wk=(arr9,arr8,d)=>d>7?arr9[d-8]:arr8[PD+d-8]; // giá trị cùng thứ tuần trước
+   const nb=v=>v==null?'—':f0.format(v),bv=(a,b)=>a!=null&&b?nf(0).format(a/b/1000)+'k':'—',ch=(a,b)=>a!=null&&b?`<td class="${a>=b?'pos':'neg'}">${sgn(a/b-1)}</td>`:'<td></td>';
+   let th=`<table class="trend-tbl"><thead><tr><th class="l">Ngày</th><th>Doanh thu</th><th title="Cùng thứ tuần trước">DT tuần trước</th><th>± DT</th><th>Lượt bill</th><th title="Cùng thứ tuần trước">Bill tuần trước</th><th>± Bill</th><th>Giá trị bill</th><th title="Cùng thứ tuần trước">GT bill tuần trước</th></tr></thead><tbody>`;
+   let A=0,AW=0,B=0,BW=0;
+   for(let d=1;d<=DIM9;d++){const a=s9[d-1],x=v9[d-1],aw=wk(s9,s8,d),xw=wk(v9,v8,d),w=wd(D.cur.y,M,d),we=w===0||w===6;
+     if(a!=null&&aw!=null){A+=a;AW+=aw}if(x!=null&&xw!=null){B+=x;BW+=xw}
+     th+=`<tr class="${we?'we':''}"><td class="l"><b>${WD[w]}</b> ${d}/${M}</td><td>${a!=null?tr(a)+' tr':'—'}</td><td class="muted">${aw!=null?tr(aw)+' tr':'—'}</td>${ch(a,aw)}<td>${nb(x)}</td><td class="muted">${nb(xw)}</td>${ch(x,xw)}<td>${bv(a,x)}</td><td class="muted">${bv(aw,xw)}</td></tr>`}
+   th+=`</tbody><tfoot><tr><th class="l" title="Chỉ cộng các ngày có cả số tháng này và số cùng thứ tuần trước">Cộng ngày có số</th><th>${tr(A)} tr</th><th>${tr(AW)} tr</th>${AW?`<th class="${A>=AW?'pos':'neg'}">${sgn(A/AW-1)}</th>`:'<th></th>'}<th>${f0.format(B)}</th><th>${f0.format(BW)}</th>${BW?`<th class="${B>=BW?'pos':'neg'}">${sgn(B/BW-1)}</th>`:'<th></th>'}<th>${B?nf(0).format(A/B/1000)+'k':'—'}</th><th>${BW?nf(0).format(AW/BW/1000)+'k':'—'}</th></tr></tfoot></table>`;tTbl.innerHTML=th}
 
   // category mix
   const cats=Object.keys({...c9,...c8}).map(n=>({n,p:(c9[n]||0)/d9*DIM9,a:c8[n]||0,fr:FRESH.has(n)})).sort((a,b)=>b.p-a.p);
