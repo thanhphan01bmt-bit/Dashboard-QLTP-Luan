@@ -209,6 +209,7 @@ tr.muted-row td{color:var(--muted)}
 .wrap:not(.v-cat) #catSec{display:none}
 #tabCat,#catSec{display:none!important} /* đã bỏ phần thi đua ngành hàng */
 #tabComp,#compSec{display:none!important} /* đã bỏ bảng thi đua quản lý */
+#goalLoss tr.lxph th{background:var(--soft,rgba(127,127,127,.08));font-size:12.5px;font-weight:600}#goalLoss tr.lxp td{font-size:13px}
 #goalBill tr.grp th{background:var(--soft,rgba(127,127,127,.08));font-weight:700}#goalBill tr.grp.fm th:first-child{color:var(--fmcg)}#goalBill tr.grp.fr th:first-child{color:var(--fresh)}
 .wrap:not(.v-prod) #prodSec{display:none}
 .posbm{font-size:13px;line-height:1.55;background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
@@ -632,10 +633,10 @@ body.pv .wrap{padding-bottom:120px}
     <div class="ghero" id="goalHero" hidden></div>
     <div class="tbl-wrap"><table id="goalTbl"></table></div></div>
     <div class="goal2">
-      <div><h3 class="gh" id="gh2">2. Hiệu quả Fresh</h3><div class="tbl-wrap"><table id="goalFresh"></table></div></div>
-      <div><h3 class="gh" id="gh3">3. Hủy Thủy hải sản</h3><div class="tbl-wrap"><table id="goalLoss"></table></div></div>
-      <div><h3 class="gh" id="gh4">4. Tỷ lệ bán Trứng</h3><div class="tbl-wrap"><table id="goalEgg"></table></div></div>
-      <div><h3 class="gh" id="gh5">5. Doanh thu FMCG &amp; FRESH</h3><div class="tbl-wrap"><table id="goalBill"></table></div></div>
+      <div><h3 class="gh" id="gh5">2. Doanh thu theo ngành hàng</h3><div class="tbl-wrap"><table id="goalBill"></table></div></div>
+      <div><h3 class="gh" id="gh4">3. Tỷ lệ bán Trứng</h3><div class="tbl-wrap"><table id="goalEgg"></table></div></div>
+      <div><h3 class="gh" id="gh2">4. Hiệu quả Fresh</h3><div class="tbl-wrap"><table id="goalFresh"></table></div></div>
+      <div><h3 class="gh" id="gh3">5. Hủy Thủy hải sản</h3><div class="tbl-wrap"><table id="goalLoss"></table></div></div>
     </div>
     <p id="goalFoot" hidden></p>
   </section>
@@ -841,10 +842,10 @@ async function renderGoalPages(opt={}){
     const ch=Math.min(PH,y+MG-20),im=document.createElement('canvas');im.width=PW*S;im.height=ch*S;const g=im.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,im.width,im.height);
     g.drawImage(cv,0,0,PW*S,ch*S,0,0,PW*S,ch*S);g.font=`400 ${11*S}px ${F}`;g.fillStyle=C.muted;g.textAlign='right';g.textBaseline='middle';g.fillText('Doanh thu khu vực QLTP Luân · luan56605.app',PW*S-MG*S,ch*S-14*S);
     return await new Promise(r=>im.toBlob(r,opt.jpeg?'image/jpeg':'image/png',.85))}
+  table(T('gh5'),document.getElementById('goalBill'));
+  table(T('gh4'),document.getElementById('goalEgg'));
   table(T('gh2'),document.getElementById('goalFresh'));
   table(T('gh3'),document.getElementById('goalLoss'));
-  table(T('gh4'),document.getElementById('goalEgg'));
-  table(T('gh5'),document.getElementById('goalBill'));
   // fit everything onto one A4 page
   const ch=y+MG-10,out=document.createElement('canvas');out.width=OW;out.height=OH;const o=out.getContext('2d');o.fillStyle='#fff';o.fillRect(0,0,OW,OH);
   const FOOT=60,k=Math.min(OW/(PW*2),(OH-FOOT)/(ch*2)),dw=PW*2*k,dh=ch*2*k;o.imageSmoothingQuality='high';
@@ -862,7 +863,7 @@ async function saveImg(blob,name){if(!blob){alert('Không tạo được ảnh.'
   if(matchMedia('(max-width:760px)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e&&e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 async function withBusy(btn,fn){const old=btn.innerHTML;btn.disabled=true;btn.textContent='Đang tạo ảnh…';try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;await fn()}catch(e){console.error(e);alert('Không tạo được ảnh.')}finally{btn.disabled=false;btn.innerHTML=old}}
-async function goalImage(btn){await withBusy(btn,async()=>{const b=await renderGoalPages({image:true,secs:[['gh1','goalTbl'],['gh2','goalFresh'],['gh3','goalLoss'],['gh4','goalEgg'],['gh5','goalBill']]});
+async function goalImage(btn){await withBusy(btn,async()=>{const b=await renderGoalPages({image:true,secs:[['gh1','goalTbl'],['gh5','goalBill'],['gh4','goalEgg'],['gh2','goalFresh'],['gh3','goalLoss']]});
   await saveImg(b,imgName((document.getElementById('goalTitle')||{}).textContent||'Muc_tieu_ngay'))})}
 async function cardImage(sec,btn){await withBusy(btn,async()=>{
   const h=sec.querySelector('.sec-title h2'),title=((h&&h.textContent)||'').replace(/\s+/g,' ').trim(),note=((sec.querySelector('.sec-title .note')||{}).textContent||'').replace(/\s+/g,' ').trim();
@@ -1132,7 +1133,7 @@ function render(){
      gt.querySelectorAll('tr').forEach(tr=>[3,2,1].forEach(i=>tr.cells[i]&&tr.cells[i].remove()))}else{hero.hidden=true;hero.innerHTML='';delete gt.dataset.orig}}
    gt.querySelectorAll('tr[data-s]').forEach(tr=>{const go=()=>setShop(tr.dataset.s);tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}});
    // 2. fresh: DT from ngành report (fresh categories) of report day, giá vốn cơ bản hôm nay from fresh file
-   document.getElementById('gh2').innerHTML=`2. Hiệu quả Fresh <small>ngày ${d9}/${M}</small>`;
+   document.getElementById('gh2').innerHTML=`4. Hiệu quả Fresh <small>ngày ${d9}/${M}</small>`;
    const fe=document.getElementById('goalFresh');const FD=D.sep.fday;const hasGV=D.fresh.some(r=>r[6]!=null);
    if(!FD||!hasGV){fe.innerHTML=`<tbody><tr><td class="l muted" style="white-space:normal">Chưa có số. Cần tải lại file doanh thu ngành hàng và file hiệu quả Fresh (có cột "Giá vốn cơ bản hôm nay") qua nút "Tải file lên".</td></tr></tbody>`}
    else{const FMAP=c=>{const k=c.normalize('NFC').toLowerCase();if(/^th[iị]t/.test(k))return 'Thịt';if(/th[uủ]y h[aả]i s[aả]n|^c[aá]\b/.test(k))return 'Cá (Hải sản)';if(/^rau|c[uủ] qu[aả]/.test(k))return 'Rau Củ Quả CL';if(/^tr[aá]i c[aâ]y/.test(k))return 'Trái cây';if(/^tr[uứ]ng/.test(k))return 'Trứng';return c};
@@ -1157,8 +1158,8 @@ function render(){
    // 3. Hủy thủy hải sản · 4. Tỷ lệ bán trứng (theo ngày cuối của file nhập xuất)
    const THS=c=>/^th[uủ]y h[aả]i s[aả]n/i.test(String(c).normalize('NFC')),EGG=c=>/^tr[uứ]ng/i.test(String(c).normalize('NFC'));
    const HX=!!(L&&L.hasX);const dayLb=ld?`ngày ${ld}/${M}`:'hôm nay';
-   document.getElementById('gh3').innerHTML=`3. Hủy Thủy hải sản <small>${dayLb}</small>`;
-   document.getElementById('gh4').innerHTML=`4. Tỷ lệ bán Trứng <small>${dayLbE}</small>`;
+   document.getElementById('gh3').innerHTML=`5. Hủy Thủy hải sản <small>${dayLb}</small>`;
+   document.getElementById('gh4').innerHTML=`3. Tỷ lệ bán Trứng <small>${dayLbE}</small>`;
    const le=document.getElementById('goalLoss'),ee=document.getElementById('goalEgg');
    const sumC2=(s,pred,day)=>{const o=L.daily[s]&&L.daily[s][day];let n=0,h=0,x=0;if(o)for(const c in o){if(!pred(c))continue;n+=o[c][0];h+=o[c][1];x+=o[c][2]||0}return{n,h,x}};
    const sumC=(s,pred)=>{const o=L.daily[s]&&L.daily[s][ld];let n=0,h=0,x=0;if(o)for(const c in o){if(!pred(c))continue;n+=o[c][0];h+=o[c][1];x+=o[c][2]||0}return{n,h,x}};
@@ -1186,7 +1187,7 @@ function render(){
     const wM=n=>{const t=String(n||'').normalize('NFC').trim();return /^tr[uứ]ng g[aà] h[oộ]p 10(?!\s*\+)/i.test(t)?1:/^combo\s*2\s*h[oộ]p\s+tr[uứ]ng g[aà] h[oộ]p 10(?!\s*\+)/i.test(t)?2:0},isM=n=>wM(n)>0;
     const CN=L.cpn||{},hasP=Object.values(CN).some(isM);
     const sold=s=>{const o=((L.cpd||{})[s]||{})[SP30.d]||{};let x=0;for(const pc in o)x+=o[pc]*wM(CN[pc]);return x};
-    document.getElementById('gh4').innerHTML=`4. Mục tiêu bán Trứng gà hộp 10 <small>ngày ${SP30.d}/${SP30.m}${upE?` đến ${upE}`:''}</small>`;
+    document.getElementById('gh4').innerHTML=`3. Mục tiêu bán Trứng gà hộp 10 <small>ngày ${SP30.d}/${SP30.m}${upE?` đến ${upE}`:''}</small>`;
     const R=scope.filter(s=>SP30.T[s]).map(s=>{const [ton,mt]=SP30.T[s],x=sold(s);return{s,ton,mt,x,r:mt>0?x/mt:null}}).sort((a,b)=>(a.r??9)-(b.r??9));
     let TT=0,TM=0,TX=0;let e=`<thead><tr><th class="l">Siêu thị</th><th>Tồn kho</th><th>Mục tiêu bán</th><th>Đã bán</th><th>% đạt</th><th>Còn thiếu</th></tr></thead><tbody>${hasP?'':`<tr><td colspan="6" class="l muted" style="white-space:normal">Chưa có số bán Trứng gà hộp 10 theo sản phẩm: lấy lại số POS (hoặc tải lại file nhập xuất Fresh có ngày ${SP30.d}/${SP30.m}).</td></tr>`}`;
     R.forEach(r=>{TT+=r.ton;TM+=r.mt;TX+=r.x;const ok=r.r!=null&&r.r>=1;e+=`<tr tabindex="0" data-s="${r.s}"><td class="l">${esc(shopName(r.s))}</td><td>${q0(r.ton)}</td><td>${q1(r.mt)}</td><td><b>${q1(r.x)}</b></td><td class="${ok?'pos':'neg'}"><b>${r.r==null?'—':pct(r.r)}</b></td><td class="${ok?'muted':''}">${ok?'✓ Đạt':q1(Math.max(0,r.mt-r.x))}</td></tr>`});
@@ -1202,12 +1203,17 @@ function render(){
     if(cur==='all')(window.__botTags||(window.__botTags={})).egg=HX?R4.filter(r=>(eggLow(r.s)||0)>=3).map(r=>r.s):null;
     if(!R4.length)e+=`<tr><td colspan="5" class="l muted">Không có nhập / bán trứng ${dayLbE}.</td></tr>`;
     e+=R4.length>1?`</tbody><tfoot><tr><th class="l">Toàn khu vực</th><th>${q0(N4)}</th><th>${HX?q0(X4):'—'}</th><th class="${HX&&N4>0&&X4/N4<1?'neg':''}">${HX?rp(X4,N4):'—'}</th><th></th></tr></tfoot>`:'</tbody>';ee.innerHTML=e}
-   // bấm 1 siêu thị ở mục Hủy: hiện / ẩn 3 SP thủy hải sản hủy nhiều nhất
+   // bấm 1 siêu thị ở mục Hủy: hiện / ẩn 5 SP thủy hải sản hủy nhiều nhất; xem 1 siêu thị thì hiện luôn thành các dòng của bảng
    if(ld){
     const topLoss=s=>{let arr=null,lbl='';const P=L.prd&&L.prd.day===ld&&L.prd.s?L.prd.s[s]:null;
       if(P){arr=P;lbl=`ngày ${ld}/${M}`}else if(L.pr&&L.pr[s]){arr=L.pr[s];lbl=`lũy kế tháng ${M} (tải lại file nhập xuất để xem theo ngày)`}else return null;
-      arr=arr.filter(a=>a[2]>0&&THS(((L.prod||{})[a[0]]||[])[1]||'')).sort((a,b)=>b[2]-a[2]).slice(0,3);
+      arr=arr.filter(a=>a[2]>0&&THS(((L.prod||{})[a[0]]||[])[1]||'')).sort((a,b)=>b[2]-a[2]).slice(0,5);
       return{lbl,items:arr.map(([p,nn,x])=>({nm:((L.prod||{})[p]||[p])[0],n:nn,x}))}};
+    if(scope.length===1){const trEl=le.querySelector('tr.lx');const t=trEl&&topLoss(trEl.dataset.ls);
+      if(trEl){trEl.classList.remove('lx');trEl.removeAttribute('tabindex');const ch=trEl.querySelector('.chev');if(ch)ch.remove();
+        const rr=!t||!t.items.length?`<tr class="lxp"><td colspan="5" class="l muted">Không có sản phẩm thủy hải sản bị hủy.</td></tr>`
+          :`<tr class="lxp lxph"><th class="l">Top ${t.items.length} SP hủy nhiều nhất <small class="muted">· ${t.lbl}</small></th><th>SL nhập</th><th>SL hủy</th><th>Hủy / nhập</th><th></th></tr>`+t.items.map((i,k)=>`<tr class="lxp"><td class="l">${k+1}. ${esc(i.nm)}</td><td>${q1(i.n)}</td><td><b>${q1(i.x)}</b></td><td>${rp(i.x,i.n)}</td><td></td></tr>`).join('');
+        trEl.insertAdjacentHTML('afterend',rr)}}
     le.querySelectorAll('tr.lx').forEach(trEl=>{const tog=()=>{const nx=trEl.nextElementSibling;
         if(nx&&nx.classList.contains('lxd')){nx.remove();trEl.classList.remove('open');return}
         const t=topLoss(trEl.dataset.ls);const d=document.createElement('tr');d.className='lxd';
@@ -1230,7 +1236,7 @@ function render(){
     const now=dayCat(d9),prv=mode==='snap'?snap:dayCat(d9-7);
     const wd=WD[dOf(d9).getDay()];
     const sub=mode==='day'?`cả ngày ${d9}/${M} · so ${wd} ${dLb(d9-7)}`:mode==='snap'?`ngày ${d9}/${M} đến ${upAt} · so ${wd} ${dLb(d9-7)} lúc ${snapAt}`:`ngày ${d9}/${M} đến ${upAt} · so cả ngày ${wd} ${dLb(d9-7)}`;
-    document.getElementById('gh5').innerHTML=`5. Doanh thu FMCG &amp; FRESH theo ngành hàng <small>${sub}</small>`;
+    document.getElementById('gh5').innerHTML=`2. Doanh thu theo ngành hàng <small>${sub}</small>`;
     const chg=(a,b)=>a>0&&b>0?a/b-1:null;
     const cmp=(a,b,tag='td')=>{if(!prv)return `<${tag} class="muted">—</${tag}>`;if(mode!=='prog')return wowCell(chg(a,b),tag);if(!(a>0&&b>0))return `<${tag} class="muted">—</${tag}>`;return `<${tag} title="Đạt so với cả ngày tuần trước">${nf(0).format(a/b*100)}%</${tag}>`};
     const hd=mode==='prog'?`% cả ngày ${wd} trước`:'So tuần trước';
@@ -1242,12 +1248,12 @@ function render(){
      const grp=fr=>{const r=rows.filter(x=>x.fr===fr);const big=r.filter(x=>x.a>=T1*.003||x.b>=T0*.003).sort((x,y)=>y.a-x.a);const sm=r.filter(x=>!big.includes(x));
        if(sm.length)big.push({c:`Ngành khác (${sm.length})`,a:sm.reduce((t,x)=>t+x.a,0),b:sm.reduce((t,x)=>t+x.b,0),oth:1});return big};
      const v=x=>tr1(x)+' tr';const sh=(x,t)=>t>0?nf(1).format(x/t*100)+'%':'—';
-     const head=(nm,cls,r)=>{const a=r.reduce((t,x)=>t+x.a,0),b=r.reduce((t,x)=>t+x.b,0);return `<tr class="grp ${cls}"><th class="l">${nm}</th><th>${v(a)}</th><th>${sh(a,T1)}</th><th>${prv?v(b):'—'}</th>${cmp(a,b,'th')}</tr>`};
-     const line=x=>`<tr><td class="l">${x.oth?`<span class="muted">${esc(x.c)}</span>`:esc(x.c)}</td><td><b>${v(x.a)}</b></td><td class="muted">${sh(x.a,T1)}</td><td>${prv?v(x.b):'—'}</td>${cmp(x.a,x.b)}</tr>`;
+     const head=(nm,cls,r)=>{const a=r.reduce((t,x)=>t+x.a,0),b=r.reduce((t,x)=>t+x.b,0);return `<tr class="grp ${cls}"><th class="l">${nm}</th><th>${v(a)}</th><th>${prv?v(b):'—'}</th>${cmp(a,b,'th')}</tr>`};
+     const line=x=>`<tr><td class="l">${x.oth?`<span class="muted">${esc(x.c)}</span>`:esc(x.c)}</td><td><b>${v(x.a)}</b></td><td>${prv?v(x.b):'—'}</td>${cmp(x.a,x.b)}</tr>`;
      const gF=grp(false),gR=grp(true);
-     let b=`<thead><tr><th class="l">Ngành hàng</th><th>${mode==='day'?`Ngày ${d9}/${M}`:`Đến ${upAt}`}</th><th>Tỷ trọng</th><th>${wd} ${dLb(d9-7)}${mode==='snap'?` (${snapAt})`:''}</th><th>${hd}</th></tr></thead><tbody>`;
+     let b=`<thead><tr><th class="l">Ngành hàng</th><th>${mode==='day'?`Ngày ${d9}/${M}`:`Đến ${upAt}`}</th><th>${wd} ${dLb(d9-7)}${mode==='snap'?` (${snapAt})`:''}</th><th>${hd}</th></tr></thead><tbody>`;
      b+=head('FMCG','fm',gF)+gF.map(line).join('')+head('FRESH','fr',gR)+gR.map(line).join('');
-     b+=`</tbody><tfoot><tr><th class="l">Tổng${scope.length>1?' khu vực':''}</th><th>${v(T1)}</th><th>100%</th><th>${prv?v(T0):'—'}</th>${cmp(T1,T0,'th')}</tr></tfoot>`;
+     b+=`</tbody><tfoot><tr><th class="l">Tổng${scope.length>1?' khu vực':''}</th><th>${v(T1)}</th><th>${prv?v(T0):'—'}</th>${cmp(T1,T0,'th')}</tr></tfoot>`;
      const cap=!prv?`Chưa có số ngành hàng theo ngày của ${wd} ${dLb(d9-7)}. Lần lấy số POS tới dashboard sẽ tự lấy lại ngành hàng từ đầu tháng để có số này.`
        :mode==='prog'?'Tuần trước chưa có số lưu cùng giờ nên tạm so với cả ngày. Từ tuần sau sẽ so đúng cùng giờ.':'';
      if(cap)b+=`<caption style="caption-side:bottom;text-align:left;font-size:12px;padding-top:6px;white-space:normal" class="muted">${cap}</caption>`;
@@ -2366,7 +2372,7 @@ function withAll(fn){const s=$('shopSel');if(!s||s.value==='all')return fn();
 const areaSummary=()=>withAll(goalSummary);
 // Ảnh mục Doanh thu toàn khu vực (vẽ xong đồng bộ rồi mới trả lại phạm vi đang xem).
 // Ảnh 5 mục Mục tiêu ngày (toàn khu vực) gửi lên máy chủ sau mỗi lần lưu, để bot LINE trả ảnh khi có người bấm menu.
-window.__botImages=async at=>{const K=[['dt','gh1','goalTbl'],['fresh','gh2','goalFresh'],['loss','gh3','goalLoss'],['egg','gh4','goalEgg'],['bill','gh5','goalBill']];
+window.__botImages=async at=>{const K=[['dt','gh1','goalTbl'],['bill','gh5','goalBill'],['egg','gh4','goalEgg'],['fresh','gh2','goalFresh'],['loss','gh3','goalLoss']];
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;if(!window.__goalImageJ)return;
   for(const [k,g,t] of K){try{const b=await withAll(()=>window.__goalImageJ([[g,t]]));if(!b)continue;
     const b64=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=no;fr.readAsDataURL(b)});

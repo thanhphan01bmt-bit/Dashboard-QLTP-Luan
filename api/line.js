@@ -27,10 +27,10 @@ function menuMsg() {
       { type: 'text', text: 'Doanh thu khu vực QLTP Luân · bấm 1 mục để xem ảnh', size: 'sm', color: '#888888', margin: 'sm', wrap: true },
       { type: 'separator', margin: 'lg' },
       item('dt', '1. Doanh thu'),
-      item('fresh', '2. Hiệu quả Fresh'),
-      item('loss', '3. Hủy thủy hải sản'),
-      item('egg', '4. Tỷ lệ bán trứng'),
-      item('bill', '5. Doanh thu FMCG & FRESH'),
+      item('bill', '2. Doanh thu theo ngành hàng'),
+      item('egg', '3. Tỷ lệ bán trứng'),
+      item('fresh', '4. Hiệu quả Fresh'),
+      item('loss', '5. Hủy thủy hải sản'),
     ] } },
   };
 }
