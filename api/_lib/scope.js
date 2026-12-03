@@ -40,6 +40,7 @@ export function filterShop(d, s) {
   }
   if (d.catm) { const cm = {}; for (const k in d.catm) cm[k] = { ...d.catm[k], c: pick(d.catm[k].c, s) }; out.catm = cm; }
   if (d.lossm) { const lm = {}; for (const k in d.lossm) { lm[k] = { ...d.lossm[k], q: pick(d.lossm[k].q, s) }; if (d.lossm[k].p) lm[k].p = pick(d.lossm[k].p, s); } out.lossm = lm; }
+  if (d.hs) { const hs = {}; for (const k in d.hs) hs[k] = (d.hs[k] || []).map((e) => [e[0], pick(e[1], s)]); out.hs = hs; }
   if (d.ly && d.ly.mon) {
     const mon = {}, day = {};
     for (const m in d.ly.mon) mon[m] = pick(d.ly.mon[m], s);

@@ -208,6 +208,7 @@ tr.muted-row td{color:var(--muted)}
 .wrap:not(.v-comp) #compSec{display:none}
 .wrap:not(.v-cat) #catSec{display:none}
 #tabCat,#catSec{display:none!important} /* đã bỏ phần thi đua ngành hàng */
+#tabComp,#compSec{display:none!important} /* đã bỏ bảng thi đua quản lý */
 .wrap:not(.v-prod) #prodSec{display:none}
 .posbm{font-size:13px;line-height:1.55;background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
 .posbm .btn{display:inline-flex;margin:0 2px;padding:3px 10px;font-size:13px;cursor:grab}
@@ -633,7 +634,7 @@ body.pv .wrap{padding-bottom:120px}
       <div><h3 class="gh" id="gh2">2. Hiệu quả Fresh</h3><div class="tbl-wrap"><table id="goalFresh"></table></div></div>
       <div><h3 class="gh" id="gh3">3. Hủy Thủy hải sản</h3><div class="tbl-wrap"><table id="goalLoss"></table></div></div>
       <div><h3 class="gh" id="gh4">4. Tỷ lệ bán Trứng</h3><div class="tbl-wrap"><table id="goalEgg"></table></div></div>
-      <div><h3 class="gh" id="gh5">5. Lượt khách &amp; giá trị bill</h3><div class="tbl-wrap"><table id="goalBill"></table></div></div>
+      <div><h3 class="gh" id="gh5">5. Doanh thu FMCG &amp; FRESH</h3><div class="tbl-wrap"><table id="goalBill"></table></div></div>
     </div>
     <p id="goalFoot" hidden></p>
   </section>
@@ -887,7 +888,7 @@ async function exportGoalPdf(btn,filename){
   }catch(e){console.error(e);alert('Không tạo được PDF.')}
   finally{btn.disabled=false;btn.innerHTML=old}
 }
-const __R=(window.__ME||{}).role;let CAN_EDIT=__R==='admin'||__R==='editor';const IS_ADMIN=__R==='admin';let VIEW='goal';try{if(/^#(dash|dashboard)$/i.test(location.hash))VIEW='dash';if(/^#thi-?dua$/i.test(location.hash))VIEW='comp';if(/^#(doanh-?thu-?)?nam$/i.test(location.hash))VIEW='year';if(/^#muc-?tieu$/i.test(location.hash))VIEW='goal';if(/^#san-?pham$/i.test(location.hash))VIEW='prod';if(VIEW==='comp'&&matchMedia('(max-width:760px)').matches)VIEW='goal'}catch(e){}
+const __R=(window.__ME||{}).role;let CAN_EDIT=__R==='admin'||__R==='editor';const IS_ADMIN=__R==='admin';let VIEW='goal';try{if(/^#(dash|dashboard)$/i.test(location.hash))VIEW='dash';if(/^#(doanh-?thu-?)?nam$/i.test(location.hash))VIEW='year';if(/^#muc-?tieu$/i.test(location.hash))VIEW='goal';if(/^#san-?pham$/i.test(location.hash))VIEW='prod';if(VIEW==='comp'&&matchMedia('(max-width:760px)').matches)VIEW='goal'}catch(e){}
 function applyView(){const w=document.querySelector('.wrap');if(!w)return;w.classList.toggle('v-comp',VIEW==='comp');w.classList.toggle('v-cat',VIEW==='cat');w.classList.toggle('v-year',VIEW==='year');w.classList.toggle('v-goal',VIEW==='goal');w.classList.toggle('v-prod',VIEW==='prod');
   document.querySelectorAll('.tabs .tab').forEach(b=>{const on=b.dataset.view===VIEW;b.setAttribute('aria-selected',on);b.classList.toggle('on',on)})}
 function setView(v){VIEW=v;applyView();window.scrollTo({top:0});if(v==='dash')requestAnimationFrame(()=>drawCurrent&&drawCurrent())} // vẽ lại biểu đồ đúng chiều rộng khi mở tab
@@ -1212,18 +1213,36 @@ function render(){
         d.innerHTML=`<td colspan="5">${!t||!t.items.length?'<span class="muted">Không có sản phẩm thủy hải sản bị hủy.</span>':`<div class="lxh">Top ${t.items.length} SP thủy hải sản hủy nhiều nhất · ${t.lbl}</div><ol class="lxl">${t.items.map(i=>`<li><span>${esc(i.nm)}</span><b>${nf(1).format(i.x)}</b><small>/ nhập ${nf(1).format(i.n)}</small></li>`).join('')}</ol>`}</td>`;
         trEl.after(d);trEl.classList.add('open')};
       trEl.onclick=tog;trEl.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}}});}
-   // 5. Lượt khách & giá trị bill (ngày cuối có số bill)
-   {let bd=Math.min(D.sep.billDays||0,fullCap);while(bd>0&&!SHOPS.some(s=>+(((D.sep.bills||{})[s]||{})[bd]||0)>0))bd--;const be=document.getElementById('goalBill');const PB=D.prev.dim||new Date(D.prev.y,D.prev.m,0).getDate();
-    const bv=(s,k)=>k>=1?+(((D.sep.bills||{})[s]||{})[k]||0):+(((D.aug.bills||{})[s]||{})[PB+k]||0);
-    document.getElementById('gh5').innerHTML=`5. Lượt khách &amp; giá trị bill <small>${bd?`ngày ${bd}/${M} · so cùng thứ tuần trước`:''}</small>`;
-    if(!bd)be.innerHTML=`<tbody><tr><td class="l muted" style="white-space:normal">Chưa có số bill. Tải file doanh thu / số bill để xem.</td></tr></tbody>`;
-    else{const R5=scope.map(s=>{const b1=bv(s,bd),b0=bv(s,bd-7),d1=dv(s,bd),d0=dv(s,bd-7);return{s,b1,b0,d1,d0,a1:b1?d1/b1:0,a0:b0?d0/b0:0}}).filter(r=>r.b1>0);
-     const chg=(a,b)=>a>0&&b>0?a/b-1:null;R5.sort((x,y)=>(chg(x.b1,x.b0)??9)-(chg(y.b1,y.b0)??9));
-     const k1=v=>nf(0).format(Math.round(v/1e3))+'k';
-     let b=`<thead><tr><th class="l">Siêu thị</th><th>Số bill</th><th>So tuần trước</th><th>TB / bill</th><th>So tuần trước</th></tr></thead><tbody>`;
-     R5.forEach(r=>{b+=`<tr tabindex="0" data-s="${r.s}"><td class="l">${esc(shopName(r.s))}</td><td><b>${nf(0).format(r.b1)}</b></td>${wowCell(chg(r.b1,r.b0))}<td>${k1(r.a1)}</td>${wowCell(chg(r.a1,r.a0))}</tr>`});
-     const T5=R5.reduce((t,r)=>({b1:t.b1+r.b1,b0:t.b0+r.b0,d1:t.d1+r.d1,d0:t.d0+r.d0}),{b1:0,b0:0,d1:0,d0:0});
-     b+=R5.length>1?`</tbody><tfoot><tr><th class="l">Toàn khu vực</th><th>${nf(0).format(T5.b1)}</th>${wowCell(chg(T5.b1,T5.b0),'th')}<th>${k1(T5.b1?T5.d1/T5.b1:0)}</th>${wowCell(chg(T5.b1?T5.d1/T5.b1:0,T5.b0?T5.d0/T5.b0:0),'th')}</tr></tfoot>`:'</tbody>';be.innerHTML=b}}
+   // 5. Doanh thu FMCG & FRESH đến giờ đổ báo cáo, so cùng thứ tuần trước
+   // trước 21h: so với số tuần trước lưu cùng giờ (ảnh chụp D.hs); chưa có ảnh cùng giờ thì hiện % đạt so cả ngày tuần trước
+   {const be=document.getElementById('goalBill');const WD=['CN','T2','T3','T4','T5','T6','T7'];
+    const dOf=k=>new Date(D.cur.y,M-1,k),dLb=k=>{const x=dOf(k);return `${x.getDate()}/${x.getMonth()+1}`};
+    const ff=(s,k)=>k>=1?fmfr(D.sep,s,k):fmfr(D.aug,s,PDIM0+k);
+    const partial=!fullDay,upM=upAt?+upAt.slice(0,2)*60+ +upAt.slice(3,5):null;
+    let snap=null,snapAt='';
+    if(partial&&upM!=null){const arr=(D.hs||{})[ymdKey(dOf(d9-7))]||[];let best=null;arr.forEach(e=>{const df=Math.abs(e[0]-upM);if(df<=60&&(!best||df<Math.abs(best[0]-upM)))best=e});
+      if(best){snap=best[1];snapAt=String(Math.floor(best[0]/60)).padStart(2,'0')+':'+String(best[0]%60).padStart(2,'0')}}
+    const mode=!partial?'day':snap?'snap':'prog';
+    const prevOf=s=>{if(mode==='day')return ff(s,d9-7);if(mode==='snap'){const v=snap[s];return v?[v[0]*1e3,v[1]==null?null:v[1]*1e3]:[0,null]}return ff(s,d9-7)};
+    const wd=WD[dOf(d9).getDay()];
+    const sub=mode==='day'?`cả ngày ${d9}/${M} · so ${wd} ${dLb(d9-7)}`:mode==='snap'?`ngày ${d9}/${M} đến ${upAt} · so ${wd} ${dLb(d9-7)} lúc ${snapAt}`:`ngày ${d9}/${M} đến ${upAt} · so cả ngày ${wd} ${dLb(d9-7)}`;
+    document.getElementById('gh5').innerHTML=`5. Doanh thu FMCG &amp; FRESH <small>${sub}</small>`;
+    const R5=scope.map(s=>{const [t1,r1]=ff(s,d9),[t0,r0]=prevOf(s);return{s,t1,t0,r1,r0,m1:r1==null?null:t1-r1,m0:r0==null?null:t0-r0}}).filter(r=>r.t1>0||r.t0>0);
+    const chg=(a,b)=>a!=null&&b!=null&&a>0&&b>0?a/b-1:null;
+    const cmp=(a,b,tag='td')=>{if(mode!=='prog')return wowCell(chg(a,b),tag);if(!(a>0&&b>0))return `<${tag} class="muted">—</${tag}>`;return `<${tag} title="Đạt so với cả ngày tuần trước">${nf(0).format(a/b*100)}%</${tag}>`};
+    const hd=mode==='prog'?`% cả ngày ${wd} trước`:'So tuần trước';
+    if(!R5.length)be.innerHTML=`<tbody><tr><td class="l muted" style="white-space:normal">Chưa có số doanh thu ngành hàng ngày ${d9}/${M}.</td></tr></tbody>`;
+    else{R5.sort((x,y)=>(chg(x.t1,x.t0)??9)-(chg(y.t1,y.t0)??9));
+     const v=x=>x==null?'<span class="muted">—</span>':tr1(x)+' tr';
+     let b=`<thead><tr><th class="l">Siêu thị</th><th>FMCG</th><th>${hd}</th><th>FRESH</th><th>${hd}</th><th>Tổng</th><th>${hd}</th></tr></thead><tbody>`;
+     R5.forEach(r=>{b+=`<tr tabindex="0" data-s="${r.s}"><td class="l">${esc(shopName(r.s))}</td><td>${v(r.m1)}</td>${cmp(r.m1,r.m0)}<td>${v(r.r1)}</td>${cmp(r.r1,r.r0)}<td><b>${v(r.t1)}</b></td>${cmp(r.t1,r.t0)}</tr>`});
+     const hasR=R5.every(r=>r.r1!=null),hasR0=R5.every(r=>r.r0!=null);
+     const T5=R5.reduce((t,r)=>({t1:t.t1+r.t1,t0:t.t0+r.t0,r1:t.r1+(r.r1||0),r0:t.r0+(r.r0||0)}),{t1:0,t0:0,r1:0,r0:0});
+     const tm1=hasR?T5.t1-T5.r1:null,tm0=hasR0?T5.t0-T5.r0:null,tr1_=hasR?T5.r1:null,tr0_=hasR0?T5.r0:null;
+     b+=R5.length>1?`</tbody><tfoot><tr><th class="l">Toàn khu vực</th><th>${v(tm1)}</th>${cmp(tm1,tm0,'th')}<th>${v(tr1_)}</th>${cmp(tr1_,tr0_,'th')}<th>${v(T5.t1)}</th>${cmp(T5.t1,T5.t0,'th')}</tr></tfoot>`:'</tbody>';
+     if(mode==='prog')b+=`<caption style="caption-side:bottom;text-align:left;font-size:12px;padding-top:6px" class="muted">Tuần trước chưa có số lưu cùng giờ nên tạm so với cả ngày. Từ tuần sau (số lưu theo giờ đã có) sẽ so đúng cùng giờ.</caption>`;
+     else if(!hasR||!hasR0)b+=`<caption style="caption-side:bottom;text-align:left;font-size:12px;padding-top:6px" class="muted">Thiếu số FRESH theo ngày: tải lại file doanh thu ngành hàng từ ngày 1 để tách FMCG / FRESH.</caption>`;
+     be.innerHTML=b}}
    ['goalFresh','goalEgg','goalBill'].forEach(id=>document.getElementById(id).querySelectorAll('tr[data-s]').forEach(tr=>{const go=()=>setShop(tr.dataset.s);tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}}));
    // Việc cần làm hôm nay: siêu thị hụt doanh thu cần/ngày, hủy thủy hải sản cao, bán trứng thấp (hiển thị sau khung thi đua)
    {const fdL=fullDay?d9:d9-1;const tA=[],tB=[],tC=[];
@@ -1880,6 +1899,19 @@ async function readFile(f){
 const lossP=L=>{if(!L||!L.cpd)return{};const p={};for(const s in L.cpd){const o={};for(const d in L.cpd[s])for(const c in L.cpd[s][d])o[c]=(o[c]||0)+L.cpd[s][d][c];for(const c in o)o[c]=Math.round(o[c]*1000)/1000;p[s]=o}return{p,pn:L.cpn||{}}};
 const lossQ=L=>{const q={};for(const s in (L&&L.rows)||{}){const o={};for(const c in L.rows[s]){const v=L.rows[s][c][3];if(v)o[c]=Math.round(v*1000)/1000}if(Object.keys(o).length)q[s]=o}return q};
 let EXTRA_LQ={};
+// doanh thu tổng và FRESH của 1 siêu thị trong 1 ngày (từ file ngành hàng): [tổng, fresh|null]
+function fmfr(o,s,d){const t=+(((o&&o.daily)||{})[s]||{})[d]||0;const f=(((o&&o.fday)||{})[s]||{})[d];let fr=null;
+  if(f!=null)fr=typeof f==='number'?f:Object.values(f).reduce((a,b)=>a+(+b||0),0);return[t,fr]}
+function ymdKey(x){return `${x.getFullYear()}-${x.getMonth()+1}-${x.getDate()}`}
+// ảnh chụp doanh thu FMCG / FRESH theo giờ lưu (để so cùng giờ với cùng thứ tuần trước), giữ 9 ngày
+function snapHS(old,c){const hs=old?JSON.parse(JSON.stringify(old)):{};
+  const vn=new Date(Date.now()+7*3600e3);
+  if(vn.getUTCFullYear()===c.y&&vn.getUTCMonth()+1===c.m&&vn.getUTCDate()===c.days&&c.daily){
+    const mins=vn.getUTCHours()*60+vn.getUTCMinutes(),o={};
+    for(const s in c.daily){const [t,fr]=fmfr(c,s,c.days);if(t>0)o[s]=[Math.round(t/1e3),fr==null?null:Math.round(fr/1e3)]}
+    const k=ymdKey(new Date(c.y,c.m-1,c.days));const arr=(hs[k]||[]).filter(e=>Math.abs(e[0]-mins)>10);arr.push([mins,o]);arr.sort((a,b)=>a[0]-b[0]);hs[k]=arr}
+  const lim=new Date(c.y,c.m-1,c.days-9);for(const k in hs){const [y,m,d]=k.split('-').map(Number);if(new Date(y,m-1,d)<lim)delete hs[k]}
+  return hs}
 function merge(B,list){
   const mon={};
   mon[ymKey(B.cur.y,B.cur.m)]=Object.assign({y:B.cur.y,m:B.cur.m},B.sep);
@@ -1987,7 +2019,8 @@ function merge(B,list){
   if(errs.length)return{errs,c};
   const pack=o=>({daily:o.daily,cat:o.cat,days:o.days,bills:o.bills,billDays:o.billDays,fday:o.fday,catLast:o.catLast});
   if(loss&&loss.px&&shops){const keep=T=>{const o={};for(const s in T||{})if(shops[s])o[s]=T[s];return o};loss={...loss,px:keep(loss.px)};if(loss.last&&loss.last.px)loss.last={...loss.last,px:keep(loss.last.px)}}
-  const D={shops,freshCats:B.freshCats,cur:{m:c.m,y:c.y,dim:dimOf(c.y,c.m)},prev:{m:pm.m,y:pm.y,dim:dimOf(pm.y,pm.m)},aug:pack(p),sep:pack(c),fresh,freshMonth,loss,ytd,ly,catm,lossm,contests,goalPct:(PREVIEW_D||B).goalPct||0};
+  const hs=snapHS(B.hs,c);
+  const D={shops,freshCats:B.freshCats,hs,cur:{m:c.m,y:c.y,dim:dimOf(c.y,c.m)},prev:{m:pm.m,y:pm.y,dim:dimOf(pm.y,pm.m)},aug:pack(p),sep:pack(c),fresh,freshMonth,loss,ytd,ly,catm,lossm,contests,goalPct:(PREVIEW_D||B).goalPct||0};
   const warn=[...info];
   if(p.days<dimOf(pm.y,pm.m))warn.push(`Doanh thu tháng ${pm.m} mới có đến ngày ${p.days}. Nên tải thêm file ngành hàng tháng ${pm.m} đủ cả tháng để so sánh chính xác.`);
   if(p.billDays<dimOf(pm.y,pm.m))warn.push(`Số bill tháng ${pm.m} mới có đến ngày ${p.billDays}. Nên tải thêm file doanh thu tháng ${pm.m} đủ cả tháng.`);

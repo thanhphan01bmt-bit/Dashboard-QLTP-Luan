@@ -30,7 +30,7 @@ function menuMsg() {
       item('fresh', '2. Hiệu quả Fresh'),
       item('loss', '3. Hủy thủy hải sản'),
       item('egg', '4. Tỷ lệ bán trứng'),
-      item('bill', '5. Lượt khách & giá trị bill'),
+      item('bill', '5. Doanh thu FMCG & FRESH'),
     ] } },
   };
 }
