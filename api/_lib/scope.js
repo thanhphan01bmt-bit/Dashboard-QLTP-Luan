@@ -13,6 +13,7 @@ const month = (m, s) => {
   if (!m || typeof m !== 'object') return m;
   const out = { ...m };
   for (const k of ['daily', 'cat', 'bills', 'fday']) if (m[k]) out[k] = pick(m[k], s);
+  if (m.cd) { const cd = {}; for (const d in m.cd) cd[d] = pick(m.cd[d], s); out.cd = cd; }
   if (m.catLast) out.catLast = { ...m.catLast, s: pick(m.catLast.s, s) };
   return out;
 };
