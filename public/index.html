@@ -278,7 +278,8 @@ td.dt-big b{font-size:15px}
 .wb-note{margin:8px 0 0;font-size:11.5px;color:var(--ink2)}
 .todo{border:1px solid var(--line);background:var(--surface2);border-radius:12px;padding:12px 14px;margin:0 0 14px}
 .td-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}.td-h b{font-size:15px}.td-h small{color:var(--ink2);font-size:12px}
-.td-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media (max-width:1100px){.td-g{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:620px){.td-g{grid-template-columns:1fr}}
+.td-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media (max-width:1100px){.td-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:761px){.td-c{padding:12px 14px}.td-c ul{gap:4px}.td-c li{display:flex;flex-wrap:wrap;column-gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px dashed var(--grid)}.td-c li:last-child{border-bottom:0}.td-c li b{display:inline;flex:0 0 auto;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.td-ch{font-size:14px}}@media (max-width:620px){.td-g{grid-template-columns:1fr}}
 .td-c{background:var(--surface);border-radius:10px;padding:10px 12px;border-top:3px solid var(--bad);min-width:0}.td-c.ok{border-top-color:var(--good)}.td-c.D{border-top-color:var(--accent)}
 .td-ch{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;margin-bottom:6px}.td-ch .n{margin-left:auto;background:var(--bad-bg);color:var(--bad);border-radius:99px;padding:1px 8px;font-size:12px}.td-c.D .td-ch .n{background:var(--accent-soft);color:var(--accent)}
 .td-c ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.td-c li{font-size:12.5px;line-height:1.45;color:var(--ink2)}.td-c li b{display:block;color:var(--ink);font-weight:600}.td-c li[data-s]{cursor:pointer}.td-c li[data-s]:hover b{text-decoration:underline}
@@ -1170,11 +1171,11 @@ function render(){
     const R3=scope.map(s=>({s,...sumC(s,THS)})).filter(r=>r.n||r.h).sort((a,b)=>(b.n?b.h/b.n:-9)-(a.n?a.h/a.n:-9));
     // bot LINE: siêu thị hủy thủy hải sản trên 10% (ngày của ảnh) → tag quản lý
     if(cur==='all')(window.__botTags||(window.__botTags={})).loss=R3.filter(r=>r.n>0&&r.h/r.n>.1).map(r=>r.s);
-    // trung bình 7 ngày trước; hôm nay cao bất thường (≥ 1,5 lần TB và cao hơn ít nhất 3 điểm %) thì tô đỏ
-    const avg7=ss=>{let n=0,h=0;for(let k=Math.max(1,ld-7);k<ld;k++)ss.forEach(s=>{const v=sumC2(s,THS,k);n+=v.n;h+=v.h});return n>0?h/n:null};
+    // trung bình tháng (lũy kế từ ngày 1 đến ngày đang xem); hôm nay cao bất thường (≥ 1,5 lần TB và cao hơn ít nhất 3 điểm %) thì tô đỏ
+    const avg7=ss=>{let n=0,h=0;for(let k=1;k<=ld;k++)ss.forEach(s=>{const v=sumC2(s,THS,k);n+=v.n;h+=v.h});return n>0?h/n:null};
     const odd=(r,a)=>r!=null&&a!=null&&r>=a*1.5&&r-a>=.03;
     const nowCell=(r,a,tag='td')=>r==null?`<${tag}>—</${tag}>`:`<${tag} class="${odd(r,a)?'neg':''}">${odd(r,a)?'▲ ':''}<b>${pct(r)}</b></${tag}>`;
-    let N=0,H=0,X=0;let h=`<thead><tr><th class="l">Siêu thị</th><th>SL nhập</th><th>SL hủy</th><th>Hủy / nhập</th><th title="Hủy / nhập thủy hải sản trung bình 7 ngày trước ${dayLb}">TB 7 ngày trước</th></tr></thead><tbody>`;
+    let N=0,H=0,X=0;let h=`<thead><tr><th class="l">Siêu thị</th><th>SL nhập</th><th>SL hủy</th><th>Hủy / nhập</th><th title="Hủy / nhập thủy hải sản lũy kế từ ngày 1 đến ${dayLb}">TB tháng</th></tr></thead><tbody>`;
     R3.forEach(r=>{N+=r.n;H+=r.h;X+=r.x;h+=`<tr class="lx" tabindex="0" data-ls="${r.s}"><td class="l"><span class="chev"></span>${esc(shopName(r.s))}</td><td>${q1(r.n)}</td><td><b>${q1(r.h)}</b></td>${(()=>{const a=avg7([r.s]);return nowCell(r.n>0?r.h/r.n:null,a)+`<td class="muted">${a==null?'—':pct(a)}</td>`})()}</tr>`});
     if(!R3.length)h+=`<tr><td colspan="5" class="l muted">Không có nhập / hủy thủy hải sản ${dayLb}.</td></tr>`;
     h+=R3.length>1?`</tbody><tfoot><tr><th class="l">Toàn khu vực</th><th>${q1(N)}</th><th>${q1(H)}</th>${(()=>{const a=avg7(R3.map(r=>r.s));return nowCell(N>0?H/N:null,a,'th')+`<th>${a==null?'—':pct(a)}</th>`})()}</tr></tfoot>`:'</tbody>';le.innerHTML=h;
@@ -1372,6 +1373,7 @@ function render(){
    let th=`<table class="trend-tbl"><thead><tr><th class="l">Ngày</th><th>Doanh thu</th><th title="Cùng thứ tuần trước">DT tuần trước</th><th>± DT</th><th>Lượt bill</th><th title="Cùng thứ tuần trước">Bill tuần trước</th><th>± Bill</th><th>Giá trị bill</th><th title="Cùng thứ tuần trước">GT bill tuần trước</th></tr></thead><tbody>`;
    let A=0,AW=0,B=0,BW=0;
    for(let d=1;d<=DIM9;d++){const a=s9[d-1],x=v9[d-1],aw=wk(s9,s8,d),xw=wk(v9,v8,d),w=wd(D.cur.y,M,d),we=w===0||w===6;
+     if(a==null&&x==null)continue; // ẩn ngày chưa có số liệu
      if(a!=null&&aw!=null){A+=a;AW+=aw}if(x!=null&&xw!=null){B+=x;BW+=xw}
      th+=`<tr class="${we?'we':''}"><td class="l"><b>${WD[w]}</b> ${d}/${M}</td><td>${a!=null?tr(a)+' tr':'—'}</td><td class="muted">${aw!=null?tr(aw)+' tr':'—'}</td>${ch(a,aw)}<td>${nb(x)}</td><td class="muted">${nb(xw)}</td>${ch(x,xw)}<td>${bv(a,x)}</td><td class="muted">${bv(aw,xw)}</td></tr>`}
    th+=`</tbody><tfoot><tr><th class="l" title="Chỉ cộng các ngày có cả số tháng này và số cùng thứ tuần trước">Cộng ngày có số</th><th>${tr(A)} tr</th><th>${tr(AW)} tr</th>${AW?`<th class="${A>=AW?'pos':'neg'}">${sgn(A/AW-1)}</th>`:'<th></th>'}<th>${f0.format(B)}</th><th>${f0.format(BW)}</th>${BW?`<th class="${B>=BW?'pos':'neg'}">${sgn(B/BW-1)}</th>`:'<th></th>'}<th>${B?nf(0).format(A/B/1000)+'k':'—'}</th><th>${BW?nf(0).format(AW/BW/1000)+'k':'—'}</th></tr></tfoot></table>`;tTbl.innerHTML=th}
@@ -1648,7 +1650,7 @@ function render(){
     const G=[{k:'A',h:`Doanh thu ngày ${T.fdL}/${M} chưa đạt cần/ngày`,it:T.A,ok:T.fdL>=1?'Đều đạt doanh thu cần/ngày.':'Chưa có ngày đủ số liệu.'},
       {k:'B',h:`Hủy thủy hải sản cao${T.ld?` · ngày ${T.ld}/${M}`:''}`,it:T.B,ok:T.ld?'Không có hủy cao bất thường.':'Chưa có file nhập xuất Fresh.'},
       {k:'C',h:`Bán trứng thấp${T.ldE?` · ${T.dayLbE}`:''}`,it:T.C,ok:!T.ldE?'Chưa có file nhập xuất Fresh.':!T.HX?'File nhập xuất chưa có SL thực xuất.':'Bán trứng ổn.'}];
-    const LIM=4,open=JSON.parse(box.dataset.open||"{}");const nT=new Set([...T.A,...T.B,...T.C].map(x=>x.s)).size;
+    const LIM=matchMedia('(min-width:761px)').matches?6:4,open=JSON.parse(box.dataset.open||"{}");const nT=new Set([...T.A,...T.B,...T.C].map(x=>x.s)).size;
     box.hidden=false;box.innerHTML=`<div class="td-h"><b>Việc cần làm hôm nay</b><small>${esc(T.nm)} · ${nT?(T.single?'cần chú ý':`${nT} siêu thị cần chú ý`):'không có việc gấp'}${T.single?'':' · bấm tên siêu thị để xem riêng'}</small></div><div class="td-g">${G.map(g=>{const sh=open[g.k]?g.it:g.it.slice(0,LIM);
       return `<div class="td-c ${g.k}${g.it.length?'':' ok'}"><div class="td-ch">${g.h}${g.it.length?`<span class="n">${g.it.length}</span>`:''}</div>${g.it.length?`<ul>${sh.map(x=>`<li${T.single?'':` data-s="${x.s}" data-k="${g.k}" tabindex="0" role="button"`}>${T.single?'':`<b>${esc(shopName(x.s))}</b>`}${esc(x.t)}</li>`).join('')}</ul>${g.it.length>LIM?`<button class="btn" type="button" data-more="${g.k}">${open[g.k]?'Thu gọn':`Xem tất cả (${g.it.length})`}</button>`:''}`:`<div class="ok">✓ ${g.ok}</div>`}</div>`}).join('')}</div>`;
     box.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{const o=JSON.parse(box.dataset.open||'{}');o[b.dataset.more]=!o[b.dataset.more];box.dataset.open=JSON.stringify(o);render()});
