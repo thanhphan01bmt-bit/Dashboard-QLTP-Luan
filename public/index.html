@@ -241,7 +241,9 @@ tr.muted-row td{color:var(--muted)}
 .lvp.l0{background:var(--bad-bg);color:var(--bad)}.lvp.l1{background:var(--warn-bg);color:#9a6400}.lvp.l2,.lvp.l3,.lvp.l4{background:var(--good-bg);color:var(--good)}
 .wrap:not(.v-year) #yearSec{display:none}
 .wrap:not(.v-goal) #goalSec{display:none}
-.wrap.v-goal>section:not(#goalSec),.wrap.v-goal>.two{display:none!important}
+.wrap.v-goal>section:not(#goalSec):not(#thsSec),.wrap.v-goal>.two{display:none!important}
+.wrap:not(.v-goal) #thsSec{display:none!important}
+#thsTbl td.ok{color:var(--good);font-weight:700}#thsTbl td.no{color:var(--bad);font-weight:700}#thsTbl td.top{color:var(--good);font-weight:800}
 .goal2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:22px}
 @media (max-width:900px){.goal2{grid-template-columns:1fr}}
 .gh{margin:0 0 8px;font-size:14px;font-weight:600}.gh small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
@@ -640,6 +642,20 @@ body.pv .wrap{padding-bottom:120px}
       <div><h3 class="gh" id="gh3">5. Hủy Thủy hải sản</h3><div class="tbl-wrap"><table id="goalLoss"></table></div></div>
     </div>
     <p id="goalFoot" hidden></p>
+  </section>
+
+  <section class="card" id="thsSec" hidden>
+    <div class="sec-title"><h2>Thi đua ngành Thủy hải sản &amp; Trứng tháng 12/2026 <small class="muted" id="thsSub"></small></h2><span class="note">Tổng khu vực · chỉ Quản trị chính xem</span></div>
+    <div class="tbl-wrap"><table id="thsTbl"></table></div>
+    <p class="lhint" id="thsNote" style="margin:8px 0 0"></p>
+    <details class="ct-how"><summary>Cách tính thưởng</summary>
+      <div class="lhint" style="margin:4px 0 0;line-height:1.6">
+        <b>Điều kiện 1 – Tỷ lệ bán (bán / nhập lũy kế, số gốc không làm tròn):</b> Nhóm 1 (T11 dưới 90%) phải đạt từ 90%. Nhóm 2 (T11 từ 90%) phải tăng thêm từ 1 điểm % so với T11. Đạt trên 95% là mặc định đủ điều kiện.<br>
+        <b>Điều kiện 2 – Doanh thu dự kiến cả tháng so với T11:</b> bằng hoặc tăng: xét bình thường · giảm đến 2%: ngưỡng tỷ lệ bán cộng thêm 2 lần mức giảm (vd giảm 1,5% thì cộng 3 điểm %) · giảm trên 2%: không đạt.<br>
+        <b>Mức thưởng:</b> đạt cả 2 điều kiện: quỹ 1% doanh thu · vượt trội (doanh thu tăng từ 5% và tỷ lệ bán trên 95%): quỹ 1,5% doanh thu (thay cho 1%). Chia quỹ: QLTP 80%, RSM 20%.<br>
+        Mỗi ngành (Thủy hải sản, Trứng) xét riêng trên doanh thu của ngành đó. Số cập nhật hằng ngày, kết quả chính thức chốt theo số cuối tháng.
+      </div>
+    </details>
   </section>
 
   <section class="card" id="yearSec">
@@ -1259,6 +1275,7 @@ function render(){
        :mode==='prog'?'Tuần trước chưa có số lưu cùng giờ nên tạm so với cả ngày. Từ tuần sau sẽ so đúng cùng giờ.':'';
      if(cap)b+=`<caption style="caption-side:bottom;text-align:left;font-size:12px;padding-top:6px;white-space:normal" class="muted">${cap}</caption>`;
      be.innerHTML=b}}
+   try{renderThs()}catch(e){console.error(e)}
    ['goalFresh','goalEgg','goalBill'].forEach(id=>document.getElementById(id).querySelectorAll('tr[data-s]').forEach(tr=>{const go=()=>setShop(tr.dataset.s);tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}}));
    // Việc cần làm hôm nay: siêu thị hụt doanh thu cần/ngày, hủy thủy hải sản cao, bán trứng thấp (hiển thị sau khung thi đua)
    {const fdL=fullDay?d9:d9-1;const tA=[],tB=[],tC=[];
@@ -1916,6 +1933,47 @@ async function readFile(f){
 const lossP=L=>{if(!L||!L.cpd)return{};const p={};for(const s in L.cpd){const o={};for(const d in L.cpd[s])for(const c in L.cpd[s][d])o[c]=(o[c]||0)+L.cpd[s][d][c];for(const c in o)o[c]=Math.round(o[c]*1000)/1000;p[s]=o}return{p,pn:L.cpn||{}}};
 const lossQ=L=>{const q={};for(const s in (L&&L.rows)||{}){const o={};for(const c in L.rows[s]){const v=L.rows[s][c][3];if(v)o[c]=Math.round(v*1000)/1000}if(Object.keys(o).length)q[s]=o}return q};
 let EXTRA_LQ={};
+// ===== thi đua ngành Thủy hải sản & Trứng tháng 12/2026 (tổng khu vực, chỉ Quản trị chính xem) =====
+const THS_CT={y:2026,m:12,py:2026,pm:11};
+window.__renderThs=()=>renderThs();
+function renderThs(){const sec=document.getElementById('thsSec');if(!sec)return;
+  const me=window.__ME||{};if(!me.envAdmin||!D||!D.cur||D.cur.y!==THS_CT.y||D.cur.m!==THS_CT.m){sec.hidden=true;return}sec.hidden=false;
+  const tb=document.getElementById('thsTbl'),note=document.getElementById('thsNote'),sub=document.getElementById('thsSub');
+  const nk=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const G=[{k:'T',nm:'Thủy hải sản',lc:c=>/^thuyhaisan/.test(nk(c)),dc:c=>/^(cahaisan|thuyhaisan)/.test(nk(c))},{k:'E',nm:'Trứng',lc:c=>/^trung/.test(nk(c)),dc:c=>/^trung/.test(nk(c))}];
+  const SH=Object.keys(D.shops||{});
+  // bán / nhập lũy kế tổng khu vực
+  const ratio=(L,g)=>{if(!L||!L.rows||!L.hasX)return null;let n=0,x=0;SH.forEach(s=>{const o=L.rows[s];if(o)for(const c in o)if(g.lc(c)){n+=+o[c][0]||0;x+=+o[c][3]||0}});return n>0?{n,x,r:x/n}:null};
+  const dt=(o,g)=>{let v=0;SH.forEach(s=>{const x=((o&&o.cat)||{})[s];if(x)for(const c in x)if(g.dc(c))v+=+x[c]||0});return v};
+  const L12=D.loss&&D.loss.y===THS_CT.y&&D.loss.m===THS_CT.m?D.loss:null;
+  const W=window;let L11=W.__THS_PREV||null;
+  if(!L11&&!W.__THS_LOAD&&window.__api){
+    W.__THS_LOAD=1;window.__api('/api/data?m=2026-11').then(r=>{const L=r.ok&&r.j&&r.j.data&&r.j.data.loss;if(L&&L.y===THS_CT.py&&L.m===THS_CT.pm)W.__THS_PREV=L;W.__THS_LOAD=2;W.__renderThs&&W.__renderThs()}).catch(()=>{W.__THS_LOAD=2;W.__renderThs&&W.__renderThs()})}
+  const p11=D.prev&&D.prev.y===THS_CT.py&&D.prev.m===THS_CT.pm?D.aug:null,c12=D.sep,dim=D.cur.dim,d12=(c12&&c12.days)||0;
+  const pc=(v,d=2)=>v==null||!isFinite(v)?'—':new Intl.NumberFormat('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v*100)+'%';
+  const tr=v=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1}).format(v/1e6)+' tr';
+  const sg=v=>v==null||!isFinite(v)?'—':(v>0?'+':'')+pc(v,1);
+  let tot={f:0,fq:0,fr:0,dt:0};const notes=[];
+  const rows=G.map(g=>{const a=L11?ratio(L11,g):null,b=ratio(L12,g);const D11=p11?dt(p11,g):0,D12=d12?dt(c12,g)/d12*dim:0;const dc=D11>0&&D12>0?D12/D11-1:null;
+    const r11=a?a.r:null,r12=b?b.r:null,grp=r11==null?null:r11<0.9?1:2;
+    const pen=dc!=null&&dc<0?-dc*2:0;const need=grp==null?null:(grp===1?0.9:r11+0.01)+pen;
+    let st='',cls='',gap='';let rate=0;
+    if(r11==null||r12==null||dc==null){st='Chưa đủ số';cls='muted'}
+    else if(dc<-0.02){st='Không đạt';cls='no';gap=`DT dự kiến giảm ${pc(-dc,1)} (quá 2%): cần thêm ${tr(D11*0.98-D12)} DT dự kiến`}
+    else{const ok1=r12>0.95||r12>=need;
+      if(!ok1){st='Chưa đạt';cls='no';gap=`Tỷ lệ bán cần thêm ${pc(need-r12)} (đạt ngưỡng) hoặc vượt 95%`}
+      else{const top=dc>=0.05&&r12>0.95;rate=top?0.015:0.01;st=top?'Vượt trội':'Đạt';cls=top?'top':'ok';
+        if(!top)gap=dc<0.05&&r12<=0.95?`Vượt trội: cần DT tăng từ 5% và tỷ lệ bán trên 95%`:dc<0.05?`Vượt trội: DT cần tăng thêm ${tr(D11*1.05-D12)} (đạt +5%)`:`Vượt trội: tỷ lệ bán cần trên 95% (thêm ${pc(0.95-r12)})`}}
+    const f=rate*D12;tot.f+=f;tot.dt+=D12;
+    return `<tr><td class="l"><b>${g.nm}</b></td><td>${pc(r11)}</td><td>${grp?'Nhóm '+grp:'—'}</td><td><b>${pc(r12)}</b></td><td>${need==null||(dc!=null&&dc<-0.02)?'—':pc(need)}${pen&&dc>=-0.02?` <small class="muted">(+${pc(pen,1)})</small>`:''}</td><td>${D11?tr(D11):'—'}</td><td>${D12?tr(D12):'—'}</td><td>${sg(dc)}</td><td class="${cls}">${st}${rate?` · ${rate===0.015?'1,5%':'1%'}`:''}</td><td><b>${f?tr(f):'—'}</b></td><td>${f?tr(f*0.8):'—'}</td><td>${f?tr(f*0.2):'—'}</td></tr>`+(gap?`<tr class="sub"><td class="l muted" colspan="12" style="white-space:normal;font-size:12.5px;padding-top:0">↳ ${gap}</td></tr>`:'')});
+  tb.innerHTML=`<thead><tr><th class="l">Ngành</th><th>Tỷ lệ bán T11</th><th>Nhóm</th><th>Tỷ lệ bán T12</th><th>Ngưỡng cần</th><th>DT T11</th><th>DT T12 dự kiến</th><th>DT so T11</th><th>Kết quả</th><th>Quỹ thưởng</th><th>QLTP 80%</th><th>RSM 20%</th></tr></thead><tbody>${rows.join('')}</tbody>`+
+    `<tfoot><tr><th class="l">Tổng quỹ</th><th colspan="8"></th><th>${tot.f?tr(tot.f):'—'}</th><th>${tot.f?tr(tot.f*0.8):'—'}</th><th>${tot.f?tr(tot.f*0.2):'—'}</th></tr></tfoot>`;
+  sub.textContent=`· số đến ngày ${Math.min(d12||0,(L12&&L12.days)||0)||'—'}/12`;
+  if(!L12)notes.push('Chưa có số nhập xuất Fresh tháng 12 (có cột SL thực xuất).');
+  if(!L11)notes.push(W.__THS_LOAD===1?'Đang lấy số nhập xuất tháng 11 đã lưu…':'Chưa có tỷ lệ bán tháng 11: dashboard không thấy số nhập xuất tháng 11 đã chốt.');
+  if(p11&&p11.days<D.prev.dim)notes.push(`Doanh thu T11 mới có đến ngày ${p11.days}: tải file doanh thu ngành hàng tháng 11 đủ tháng để so đúng.`);
+  if(L12&&c12&&L12.days!==d12)notes.push(`Tỷ lệ bán tính đến ngày ${L12.days}, doanh thu đến ngày ${d12}.`);
+  note.textContent=(notes.length?notes.join(' '):'')+(notes.length?' ':'')+'Doanh thu T12 dự kiến = lũy kế / số ngày có số × số ngày trong tháng.'}
 // doanh thu tổng và FRESH của 1 siêu thị trong 1 ngày (từ file ngành hàng): [tổng, fresh|null]
 function fmfr(o,s,d){const t=+(((o&&o.daily)||{})[s]||{})[d]||0;const f=(((o&&o.fday)||{})[s]||{})[d];let fr=null;
   if(f!=null)fr=typeof f==='number'?f:Object.values(f).reduce((a,b)=>a+(+b||0),0);return[t,fr]}
