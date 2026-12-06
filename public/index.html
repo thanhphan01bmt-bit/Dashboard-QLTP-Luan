@@ -929,7 +929,7 @@ async function pickMonth(k){const s=document.getElementById('monSel');
   if(!r.ok||!r.j.data){alert(r.j.error||'Không tải được số liệu tháng này.');fillMonSel();return}
   ARCH={m:k,meta:r.j.meta||{}};rerender(r.j.data);window.scrollTo({top:0})}
 
-function app(D){
+function app(D){window.__THS_D=D;
 fillTokens(D);applyEditor();applyView();fillMonSel();
 if(ARCH){const w=document.querySelector('.wrap');const b=document.createElement('div');b.className='archbar';b.setAttribute('role','status');
   const mt=ARCH.meta.updatedAt?new Date(ARCH.meta.updatedAt).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'}):'';
@@ -1939,7 +1939,7 @@ let EXTRA_LQ={};
 // ===== thi đua ngành Thủy hải sản & Trứng tháng 12/2026 (tổng khu vực, chỉ Quản trị chính xem) =====
 const THS_CT={y:2026,m:12,py:2026,pm:11,grp:2}; // khu vực thuộc Nhóm 2
 window.__renderThs=()=>renderThs();
-function renderThs(){const sec=document.getElementById('thsSec');if(!sec)return;
+function renderThs(){const sec=document.getElementById('thsSec');if(!sec)return;const D=window.__THS_D;
   const me=window.__ME||{};if(!me.envAdmin||!D||!D.cur||D.cur.y!==THS_CT.y||D.cur.m!==THS_CT.m){sec.hidden=true;return}sec.hidden=false;
   const tb=document.getElementById('thsTbl'),note=document.getElementById('thsNote'),sub=document.getElementById('thsSub');
   const nk=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
