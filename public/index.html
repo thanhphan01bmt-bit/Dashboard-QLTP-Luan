@@ -653,7 +653,7 @@ body.pv .wrap{padding-bottom:120px}
         <b>Điều kiện 1 – Tỷ lệ bán (bán / nhập lũy kế, số gốc không làm tròn):</b> Nhóm 1 (T11 dưới 90%) phải đạt từ 90%. Nhóm 2 (T11 từ 90%) phải tăng thêm từ 1 điểm % so với T11. Đạt trên 95% là mặc định đủ điều kiện.<br>
         <b>Điều kiện 2 – Doanh thu dự kiến cả tháng so với T11:</b> bằng hoặc tăng: xét bình thường · giảm đến 2%: ngưỡng tỷ lệ bán cộng thêm 2 lần mức giảm (vd giảm 1,5% thì cộng 3 điểm %) · giảm trên 2%: không đạt.<br>
         <b>Mức thưởng:</b> đạt cả 2 điều kiện: quỹ 1% doanh thu · vượt trội (doanh thu tăng từ 5% và tỷ lệ bán trên 95%): quỹ 1,5% doanh thu (thay cho 1%). Chia quỹ: QLTP 80%, RSM 20%.<br>
-        Mỗi ngành (Thủy hải sản, Trứng) xét riêng trên doanh thu của ngành đó. Số cập nhật hằng ngày, kết quả chính thức chốt theo số cuối tháng.
+        Xét gộp 2 ngành Thủy hải sản + Trứng: tỷ lệ bán = (SL thực xuất + SL tặng) / SL thực nhập, doanh thu = tổng 2 ngành. Khu vực thuộc Nhóm 2. Số cập nhật hằng ngày, kết quả chính thức chốt theo số cuối tháng.
       </div>
     </details>
   </section>
@@ -1852,12 +1852,12 @@ async function readFile(f){
     return{kind:'contest',list,label:'Thi đua ngành hàng',desc:list.map(c=>c.name).join(' · ')+(szInfo.length?' · '+szInfo.join(', '):'')}}
   if(ix('SL hủy tồn')>=0){
     const [cD,cS,cC,cN,cH,cM]=need('Ngày','Mã siêu thị','Ngành hàng - Phân tích','SL thực nhập','SL hủy tồn','SL mất mát kiểm kê');
-    const cP=ix('Mã sản phẩm'),cPN=ix('Tên sản phẩm'),cX=ix('SL thực xuất');
+    const cP=ix('Mã sản phẩm'),cPN=ix('Tên sản phẩm'),cX=ix('SL thực xuất'),cTg=cX>=0?ix('SL tặng'):-1;const A0=()=>cX>=0?(cTg>=0?[0,0,0,0,0]:[0,0,0,0]):[0,0,0];
     let rowsL={},prA={},prod={},dl={},pdA={},dr={};let days=0,y=0,m=0,n=0,mn=99;
     rows.forEach(r=>{const d=toYMD(r[cD]);if(!d)return;const code=nz(r[cS]).split(' - ')[0].trim();if(!code)return;const cat=nz(r[cC]);
       const k=d.y*100+d.m;if(k>y*100+m){y=d.y;m=d.m;days=0;mn=99;rowsL={};prA={};prod={};dl={};pdA={};dr={};n=0}if(k<y*100+m)return;if(d.d>days)days=d.d;if(d.d<mn)mn=d.d;
-      const vn=numU(r[cN]),vh=numU(r[cH]),vm=numU(r[cM]),vx=cX>=0?numU(r[cX]):0;
-      const o=rowsL[code]||(rowsL[code]={});const a=o[cat]||(o[cat]=cX>=0?[0,0,0,0]:[0,0,0]);a[0]+=vn;a[1]+=vh;a[2]+=vm;if(cX>=0)a[3]+=vx;n++;{const r0=(dr[d.d]||(dr[d.d]={}));const ro=r0[code]||(r0[code]={});const ra=ro[cat]||(ro[cat]=cX>=0?[0,0,0,0]:[0,0,0]);ra[0]+=vn;ra[1]+=vh;ra[2]+=vm;if(cX>=0)ra[3]+=vx}const ds=dl[code]||(dl[code]={});const dd=ds[d.d]||(ds[d.d]={});const dc=dd[cat]||(dd[cat]=cX>=0?[0,0,0]:[0,0]);dc[0]+=vn;dc[1]+=vh+vm;if(cX>=0)dc[2]+=vx;
+      const vn=numU(r[cN]),vh=numU(r[cH]),vm=numU(r[cM]),vx=cX>=0?numU(r[cX]):0,vt=cTg>=0?numU(r[cTg]):0;
+      const o=rowsL[code]||(rowsL[code]={});const a=o[cat]||(o[cat]=A0());a[0]+=vn;a[1]+=vh;a[2]+=vm;if(cX>=0)a[3]+=vx;if(cTg>=0)a[4]+=vt;n++;{const r0=(dr[d.d]||(dr[d.d]={}));const ro=r0[code]||(r0[code]={});const ra=ro[cat]||(ro[cat]=A0());ra[0]+=vn;ra[1]+=vh;ra[2]+=vm;if(cX>=0)ra[3]+=vx;if(cTg>=0)ra[4]+=vt}const ds=dl[code]||(dl[code]={});const dd=ds[d.d]||(ds[d.d]={});const dc=dd[cat]||(dd[cat]=cX>=0?[0,0,0]:[0,0]);dc[0]+=vn;dc[1]+=vh+vm;if(cX>=0)dc[2]+=vx;
       if(cP>=0){const pc=nz(r[cP]);if(pc){if(!prod[pc])prod[pc]=[cPN>=0?nz(r[cPN]):pc,cat];const sp=prA[code]||(prA[code]={});const b=sp[pc]||(sp[pc]=[0,0]);b[0]+=vn;b[1]+=vh+vm;const pd=(pdA[code]||(pdA[code]={}));const pdd=pd[d.d]||(pd[d.d]={});const q=pdd[pc]||(pdd[pc]=[0,0]);q[0]+=vn;q[1]+=vh+vm}}});
     if(!n)throw new Error('Không đọc được ngày trong cột "Ngày".');
     const r3=v=>Math.round(v*1000)/1000;
@@ -1867,7 +1867,7 @@ async function readFile(f){
     // SP hủy nhiều nhất trong ngày cuối của file (mỗi siêu thị giữ 40 SP)
     const isTHS=pc=>/^th[uủ]y h[aả]i s[aả]n/i.test(String((prod[pc]||[])[1]||'').normalize('NFC'));
     const prd={day:days,s:{}};for(const s in pdA){const o=pdA[s][days];if(!o)continue;const all=Object.entries(o).filter(([p,b])=>b[1]>0).sort((a,b)=>b[1][1]-a[1][1]);const top=all.slice(0,40);all.filter(([p])=>isTHS(p)).slice(0,5).forEach(e=>{if(!top.includes(e))top.push(e)});prd.s[s]=top.map(([p,b])=>[p,r3(b[0]),r3(b[1])])}
-    const LO=cP>=0?{y,m,days,rows:rowsL,prod,pr,prd,daily:dl}:{y,m,days,rows:rowsL,daily:dl};if(cX>=0)LO.hasX=true;if(mn>1)LO.min=mn;
+    const LO=cP>=0?{y,m,days,rows:rowsL,prod,pr,prd,daily:dl}:{y,m,days,rows:rowsL,daily:dl};if(cX>=0)LO.hasX=true;if(cTg>=0)LO.hasT=true;if(mn>1)LO.min=mn;
     // sản lượng bán (SL thực xuất) theo sản phẩm, theo ngày: chỉ giữ SP có "C.P" / "heo" trong tên (thi đua theo sản phẩm, vd Thịt heo nóng: SP heo C.P)
     if(cP>=0&&cX>=0){const cpd={},cpn={};const CPN=t=>/(^|[^a-z0-9])c\s*\.?\s*p([^a-z0-9]|$)|heo|tr[uứ]ng/i.test(String(t).normalize('NFC'));
       rows.forEach(r=>{const d=toYMD(r[cD]);if(!d||d.y!==y||d.m!==m)return;const code=nz(r[cS]).split(' - ')[0].trim(),pc=nz(r[cP]);if(!code||!pc)return;const nm=cPN>=0?nz(r[cPN]):pc;if(!CPN(nm))return;const vx=numU(r[cX]);if(!vx)return;
@@ -1931,49 +1931,57 @@ async function readFile(f){
 // sản lượng bán (SL thực xuất) theo siêu thị × ngành hàng nhập xuất — lưu theo tháng để so sánh thi đua theo sản lượng (vd Thịt heo nóng)
 // sản lượng bán theo sản phẩm (cộng các ngày) để so sánh thi đua theo sản phẩm
 const lossP=L=>{if(!L||!L.cpd)return{};const p={};for(const s in L.cpd){const o={};for(const d in L.cpd[s])for(const c in L.cpd[s][d])o[c]=(o[c]||0)+L.cpd[s][d][c];for(const c in o)o[c]=Math.round(o[c]*1000)/1000;p[s]=o}return{p,pn:L.cpn||{}}};
+const lossTE=L=>{const s={};const nk=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
+  for(const sh in (L&&L.rows)||{}){let n=0,x=0;for(const c in L.rows[sh])if(/^(thuyhaisan|trung)/.test(nk(c))){const a=L.rows[sh][c];n+=+a[0]||0;x+=(+a[3]||0)+(+a[4]||0)}if(n||x)s[sh]=[Math.round(n*1000)/1000,Math.round(x*1000)/1000]}
+  return{t:!!(L&&L.hasT),s}};
 const lossQ=L=>{const q={};for(const s in (L&&L.rows)||{}){const o={};for(const c in L.rows[s]){const v=L.rows[s][c][3];if(v)o[c]=Math.round(v*1000)/1000}if(Object.keys(o).length)q[s]=o}return q};
 let EXTRA_LQ={};
 // ===== thi đua ngành Thủy hải sản & Trứng tháng 12/2026 (tổng khu vực, chỉ Quản trị chính xem) =====
-const THS_CT={y:2026,m:12,py:2026,pm:11};
+const THS_CT={y:2026,m:12,py:2026,pm:11,grp:2}; // khu vực thuộc Nhóm 2
 window.__renderThs=()=>renderThs();
 function renderThs(){const sec=document.getElementById('thsSec');if(!sec)return;
   const me=window.__ME||{};if(!me.envAdmin||!D||!D.cur||D.cur.y!==THS_CT.y||D.cur.m!==THS_CT.m){sec.hidden=true;return}sec.hidden=false;
   const tb=document.getElementById('thsTbl'),note=document.getElementById('thsNote'),sub=document.getElementById('thsSub');
   const nk=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
-  const G=[{k:'T',nm:'Thủy hải sản',lc:c=>/^thuyhaisan/.test(nk(c)),dc:c=>/^(cahaisan|thuyhaisan)/.test(nk(c))},{k:'E',nm:'Trứng',lc:c=>/^trung/.test(nk(c)),dc:c=>/^trung/.test(nk(c))}];
+  const isC=c=>/^(thuyhaisan|trung)/.test(nk(c)),isD=c=>/^(cahaisan|thuyhaisan|trung)/.test(nk(c));
   const SH=Object.keys(D.shops||{});
-  // bán / nhập lũy kế tổng khu vực
-  const ratio=(L,g)=>{if(!L||!L.rows||!L.hasX)return null;let n=0,x=0;SH.forEach(s=>{const o=L.rows[s];if(o)for(const c in o)if(g.lc(c)){n+=+o[c][0]||0;x+=+o[c][3]||0}});return n>0?{n,x,r:x/n}:null};
-  const dt=(o,g)=>{let v=0;SH.forEach(s=>{const x=((o&&o.cat)||{})[s];if(x)for(const c in x)if(g.dc(c))v+=+x[c]||0});return v};
-  const L12=D.loss&&D.loss.y===THS_CT.y&&D.loss.m===THS_CT.m?D.loss:null;
-  const W=window;let L11=W.__THS_PREV||null;
-  if(!L11&&!W.__THS_LOAD&&window.__api){
-    W.__THS_LOAD=1;window.__api('/api/data?m=2026-11').then(r=>{const L=r.ok&&r.j&&r.j.data&&r.j.data.loss;if(L&&L.y===THS_CT.py&&L.m===THS_CT.pm)W.__THS_PREV=L;W.__THS_LOAD=2;W.__renderThs&&W.__renderThs()}).catch(()=>{W.__THS_LOAD=2;W.__renderThs&&W.__renderThs()})}
+  // tỷ lệ bán gộp Thủy hải sản + Trứng = (SL thực xuất + SL tặng) / SL thực nhập, tổng khu vực
+  const teSum=te=>{if(!te||!te.s)return null;let n=0,x=0;SH.forEach(s=>{const v=te.s[s];if(v){n+=v[0];x+=v[1]}});return n>0?{n,x,r:x/n,t:te.t}:null};
+  const dt=o=>{let v=0;SH.forEach(s=>{const x=((o&&o.cat)||{})[s];if(x)for(const c in x)if(isD(c))v+=+x[c]||0});return v};
+  const L12=D.loss&&D.loss.y===THS_CT.y&&D.loss.m===THS_CT.m&&D.loss.hasX?D.loss:null;
+  const W=window;const LM=(D.lossm||{})['2026-11'];
+  if(!(LM&&LM.te)&&!W.__THS_PREV&&!W.__THS_LOAD&&window.__api){W.__THS_LOAD=1;
+    window.__api('/api/data?m=2026-11').then(r=>{const L=r.ok&&r.j&&r.j.data&&r.j.data.loss;if(L&&L.y===THS_CT.py&&L.m===THS_CT.pm)W.__THS_PREV=L;W.__THS_LOAD=2;W.__renderThs&&W.__renderThs()}).catch(()=>{W.__THS_LOAD=2;W.__renderThs&&W.__renderThs()})}
+  const a=teSum(LM&&LM.te?LM.te:W.__THS_PREV?lossTE(W.__THS_PREV):null),b=L12?teSum(lossTE(L12)):null;
   const p11=D.prev&&D.prev.y===THS_CT.py&&D.prev.m===THS_CT.pm?D.aug:null,c12=D.sep,dim=D.cur.dim,d12=(c12&&c12.days)||0;
   const pc=(v,d=2)=>v==null||!isFinite(v)?'—':new Intl.NumberFormat('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v*100)+'%';
   const tr=v=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1}).format(v/1e6)+' tr';
   const sg=v=>v==null||!isFinite(v)?'—':(v>0?'+':'')+pc(v,1);
-  let tot={f:0,fq:0,fr:0,dt:0};const notes=[];
-  const rows=G.map(g=>{const a=L11?ratio(L11,g):null,b=ratio(L12,g);const D11=p11?dt(p11,g):0,D12=d12?dt(c12,g)/d12*dim:0;const dc=D11>0&&D12>0?D12/D11-1:null;
-    const r11=a?a.r:null,r12=b?b.r:null,grp=r11==null?null:r11<0.9?1:2;
-    const pen=dc!=null&&dc<0?-dc*2:0;const need=grp==null?null:(grp===1?0.9:r11+0.01)+pen;
-    let st='',cls='',gap='';let rate=0;
-    if(r11==null||r12==null||dc==null){st='Chưa đủ số';cls='muted'}
-    else if(dc<-0.02){st='Không đạt';cls='no';gap=`DT dự kiến giảm ${pc(-dc,1)} (quá 2%): cần thêm ${tr(D11*0.98-D12)} DT dự kiến`}
-    else{const ok1=r12>0.95||r12>=need;
-      if(!ok1){st='Chưa đạt';cls='no';gap=`Tỷ lệ bán cần thêm ${pc(need-r12)} (đạt ngưỡng) hoặc vượt 95%`}
-      else{const top=dc>=0.05&&r12>0.95;rate=top?0.015:0.01;st=top?'Vượt trội':'Đạt';cls=top?'top':'ok';
-        if(!top)gap=dc<0.05&&r12<=0.95?`Vượt trội: cần DT tăng từ 5% và tỷ lệ bán trên 95%`:dc<0.05?`Vượt trội: DT cần tăng thêm ${tr(D11*1.05-D12)} (đạt +5%)`:`Vượt trội: tỷ lệ bán cần trên 95% (thêm ${pc(0.95-r12)})`}}
-    const f=rate*D12;tot.f+=f;tot.dt+=D12;
-    return `<tr><td class="l"><b>${g.nm}</b></td><td>${pc(r11)}</td><td>${grp?'Nhóm '+grp:'—'}</td><td><b>${pc(r12)}</b></td><td>${need==null||(dc!=null&&dc<-0.02)?'—':pc(need)}${pen&&dc>=-0.02?` <small class="muted">(+${pc(pen,1)})</small>`:''}</td><td>${D11?tr(D11):'—'}</td><td>${D12?tr(D12):'—'}</td><td>${sg(dc)}</td><td class="${cls}">${st}${rate?` · ${rate===0.015?'1,5%':'1%'}`:''}</td><td><b>${f?tr(f):'—'}</b></td><td>${f?tr(f*0.8):'—'}</td><td>${f?tr(f*0.2):'—'}</td></tr>`+(gap?`<tr class="sub"><td class="l muted" colspan="12" style="white-space:normal;font-size:12.5px;padding-top:0">↳ ${gap}</td></tr>`:'')});
-  tb.innerHTML=`<thead><tr><th class="l">Ngành</th><th>Tỷ lệ bán T11</th><th>Nhóm</th><th>Tỷ lệ bán T12</th><th>Ngưỡng cần</th><th>DT T11</th><th>DT T12 dự kiến</th><th>DT so T11</th><th>Kết quả</th><th>Quỹ thưởng</th><th>QLTP 80%</th><th>RSM 20%</th></tr></thead><tbody>${rows.join('')}</tbody>`+
-    `<tfoot><tr><th class="l">Tổng quỹ</th><th colspan="8"></th><th>${tot.f?tr(tot.f):'—'}</th><th>${tot.f?tr(tot.f*0.8):'—'}</th><th>${tot.f?tr(tot.f*0.2):'—'}</th></tr></tfoot>`;
-  sub.textContent=`· số đến ngày ${Math.min(d12||0,(L12&&L12.days)||0)||'—'}/12`;
+  const notes=[];
+  const D11=p11?dt(p11):0,D12=d12?dt(c12)/d12*dim:0,dc=D11>0&&D12>0?D12/D11-1:null;
+  const r11=a?a.r:null,r12=b?b.r:null,grp=THS_CT.grp||(r11==null?null:r11<0.9?1:2);
+  const pen=dc!=null&&dc<0?-dc*2:0;const need=grp===1?0.9+pen:r11==null?null:r11+0.01+pen;
+  let st='',cls='',gap='',rate=0;
+  if(r11==null&&grp!==1||r12==null||dc==null){st='Chưa đủ số';cls='muted'}
+  else if(dc<-0.02){st='Không đạt';cls='no';gap=`Doanh thu dự kiến giảm ${pc(-dc,1)} (quá 2%): cần thêm ${tr(D11*0.98-D12)} doanh thu dự kiến`}
+  else{const ok1=r12>0.95||r12>=need;
+    if(!ok1){st='Chưa đạt';cls='no';gap=`Tỷ lệ bán cần thêm ${pc(need-r12)} để đạt ngưỡng ${pc(need)} (hoặc vượt 95%)`}
+    else{const top=dc>=0.05&&r12>0.95;rate=top?0.015:0.01;st=top?'Vượt trội':'Đạt';cls=top?'top':'ok';
+      if(!top)gap=dc<0.05&&r12<=0.95?`Để Vượt trội: doanh thu cần tăng từ 5% và tỷ lệ bán trên 95%`:dc<0.05?`Để Vượt trội: doanh thu dự kiến cần thêm ${tr(D11*1.05-D12)} (đạt +5%)`:`Để Vượt trội: tỷ lệ bán cần trên 95% (thêm ${pc(0.95-r12)})`}}
+  const f=rate*D12;
+  tb.innerHTML=`<thead><tr><th class="l">Thủy hải sản + Trứng</th><th>Tỷ lệ bán T11</th><th>Tỷ lệ bán T12</th><th>Ngưỡng cần</th><th>DT T11</th><th>DT T12 dự kiến</th><th>DT so T11</th><th>Kết quả</th><th>Quỹ thưởng</th><th>QLTP 80%</th><th>RSM 20%</th></tr></thead><tbody>`+
+    `<tr><td class="l"><b>${grp?'Nhóm '+grp:'—'}</b></td><td>${pc(r11)}</td><td><b>${pc(r12)}</b></td><td>${need==null||(dc!=null&&dc<-0.02)?'—':pc(need)}${pen&&dc>=-0.02?` <small class="muted">(+${pc(pen,1)})</small>`:''}</td><td>${D11?tr(D11):'—'}</td><td>${D12?tr(D12):'—'}</td><td>${sg(dc)}</td><td class="${cls}">${st}${rate?` · ${rate===0.015?'1,5%':'1%'}`:''}</td><td><b>${f?tr(f):'—'}</b></td><td>${f?tr(f*0.8):'—'}</td><td>${f?tr(f*0.2):'—'}</td></tr>`+
+    (gap?`<tr class="sub"><td class="l muted" colspan="11" style="white-space:normal;font-size:12.5px;padding-top:0">↳ ${gap}</td></tr>`:'')+
+    (b?`<tr class="sub"><td class="l muted" colspan="11" style="white-space:normal;font-size:12.5px;padding-top:0">SL T12: nhập ${new Intl.NumberFormat('vi-VN',{maximumFractionDigits:0}).format(b.n)} · bán (thực xuất + tặng) ${new Intl.NumberFormat('vi-VN',{maximumFractionDigits:0}).format(b.x)}</td></tr>`:'')+`</tbody>`;
   if(!L12)notes.push('Chưa có số nhập xuất Fresh tháng 12 (có cột SL thực xuất).');
-  if(!L11)notes.push(W.__THS_LOAD===1?'Đang lấy số nhập xuất tháng 11 đã lưu…':'Chưa có tỷ lệ bán tháng 11: dashboard không thấy số nhập xuất tháng 11 đã chốt.');
+  else if(!L12.hasT)notes.push('Số nhập xuất tháng 12 đã lưu chưa có cột SL tặng: lấy số POS / tải lại file nhập xuất từ ngày 1 để tính đủ.');
+  if(!a)notes.push(W.__THS_LOAD===1?'Đang lấy số nhập xuất tháng 11 đã lưu…':'Chưa có tỷ lệ bán tháng 11: tải file nhập xuất Fresh tháng 11 từ ngày 1 (có cột SL thực xuất, SL tặng).');
+  else if(!a.t)notes.push('Tỷ lệ bán T11 chưa gồm SL tặng: tải file nhập xuất Fresh tháng 11 từ ngày 1 (có cột SL tặng) một lần để tính đúng.');
   if(p11&&p11.days<D.prev.dim)notes.push(`Doanh thu T11 mới có đến ngày ${p11.days}: tải file doanh thu ngành hàng tháng 11 đủ tháng để so đúng.`);
   if(L12&&c12&&L12.days!==d12)notes.push(`Tỷ lệ bán tính đến ngày ${L12.days}, doanh thu đến ngày ${d12}.`);
+  sub.textContent=`· số đến ngày ${Math.min(d12||0,(L12&&L12.days)||0)||'—'}/12`;
   note.textContent=(notes.length?notes.join(' '):'')+(notes.length?' ':'')+'Doanh thu T12 dự kiến = lũy kế / số ngày có số × số ngày trong tháng.'}
+try{renderThs()}catch(e){console.error(e)} // lần vẽ đầu chạy trước khi khai báo ở đây xong
 // doanh thu tổng và FRESH của 1 siêu thị trong 1 ngày (từ file ngành hàng): [tổng, fresh|null]
 function fmfr(o,s,d){const t=+(((o&&o.daily)||{})[s]||{})[d]||0;const f=(((o&&o.fday)||{})[s]||{})[d];let fr=null;
   if(f!=null)fr=typeof f==='number'?f:Object.values(f).reduce((a,b)=>a+(+b||0),0);return[t,fr]}
@@ -2042,7 +2050,7 @@ function merge(B,list){
           base={...loss,rows:rows0,daily:daily0,pr:pr0,days:dd-1}}
         const rows=cl(base.rows);for(const sh in n.rows){const o=rows[sh]||(rows[sh]={});for(const c in n.rows[sh]){const a=n.rows[sh][c],b=o[c];o[c]=b?a.map((v,i)=>r3(v+(b[i]||0))):a.slice()}}
         const daily=cl(base.daily);for(const sh in n.daily)Object.assign(daily[sh]||(daily[sh]={}),n.daily[sh]);
-        const nl={...base,rows,daily,days:n.days,last:n.last};delete nl.min;if(hx)nl.hasX=true;else delete nl.hasX;
+        const nl={...base,rows,daily,days:n.days,last:n.last};delete nl.min;if(hx)nl.hasX=true;else delete nl.hasX;if(base.hasT&&n.hasT)nl.hasT=true;else delete nl.hasT;
         if(base.cpd&&n.cpd){const cp=cl(base.cpd);for(const sh in cp)for(let q=n.min;q<=n.days;q++)delete cp[sh][q];for(const sh in n.cpd)Object.assign(cp[sh]||(cp[sh]={}),n.cpd[sh]);nl.cpd=cp;nl.cpn=Object.assign({},base.cpn,n.cpn)}
         else{delete nl.cpd;delete nl.cpn;if(n.cpd)info.push(`Nhập xuất Fresh ${mm}: số đã lưu chưa có sản lượng bán theo sản phẩm (thi đua SP heo C.P). Tải lại file nhập xuất từ ngày 1 để tính.`)}
         // tab Sản phẩm: trừ số ngày cuối đã lưu (nếu tải lại cùng ngày) rồi cộng số mới
@@ -2079,8 +2087,8 @@ function merge(B,list){
   const catm=Object.assign({},B.catm||{});for(const k in mon){const o=mon[k];if(o.cat&&o.days)catm[k]={d:o.days,c:o.cat}}
   Object.keys(catm).sort().reverse().slice(14).forEach(k=>delete catm[k]);
   const lossm=Object.assign({},B.lossm||{});const putQ=(k,v)=>{if(v&&(!lossm[k]||lossm[k].d<=v.d))lossm[k]=v};
-  for(const k in EXTRA_LQ)putQ(k,EXTRA_LQ[k]);oldL.forEach(n=>putQ(ymKey(n.y,n.m),{d:n.days,q:lossQ(n),...lossP(n)}));
-  if(loss&&loss.hasX)lossm[ymKey(loss.y,loss.m)]={d:loss.days,q:lossQ(loss),...lossP(loss)};
+  for(const k in EXTRA_LQ)putQ(k,EXTRA_LQ[k]);oldL.forEach(n=>putQ(ymKey(n.y,n.m),{d:n.days,q:lossQ(n),te:lossTE(n),...lossP(n)}));
+  if(loss&&loss.hasX)lossm[ymKey(loss.y,loss.m)]={d:loss.days,q:lossQ(loss),te:lossTE(loss),...lossP(loss)};
   Object.keys(lossm).sort().reverse().slice(6).forEach(k=>delete lossm[k]); // giữ 6 tháng gần nhất
   if(ytd&&ytd.dd){const ms=Object.keys(ytd.dd).map(Number).sort((a,b)=>b-a);ms.slice(2).forEach(m=>delete ytd.dd[m])}
   if(ytd&&ytd.pt){const ms=Object.keys(ytd.pt).map(Number).sort((a,b)=>b-a);ms.slice(2).forEach(m=>delete ytd.pt[m])} // chỉ giữ số theo ngày của 2 tháng gần nhất
