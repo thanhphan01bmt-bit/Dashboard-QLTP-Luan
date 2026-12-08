@@ -1937,7 +1937,8 @@ const lossTE=L=>{const s={};const nk=t=>String(t||'').normalize('NFD').replace(/
 const lossQ=L=>{const q={};for(const s in (L&&L.rows)||{}){const o={};for(const c in L.rows[s]){const v=L.rows[s][c][3];if(v)o[c]=Math.round(v*1000)/1000}if(Object.keys(o).length)q[s]=o}return q};
 let EXTRA_LQ={};
 // ===== thi đua ngành Thủy hải sản & Trứng tháng 12/2026 (tổng khu vực, chỉ Quản trị chính xem) =====
-const THS_CT={y:2026,m:12,py:2026,pm:11,grp:2}; // khu vực thuộc Nhóm 2
+// khu vực thuộc Nhóm 2; tỷ lệ bán T11 (Thủy hải sản + Trứng) cố định theo số chương trình: 95,70%
+const THS_CT={y:2026,m:12,py:2026,pm:11,grp:2,r11:0.957};
 window.__renderThs=()=>renderThs();
 function renderThs(){const sec=document.getElementById('thsSec');if(!sec)return;const D=window.__THS_D;
   const me=window.__ME||{};if(!me.envAdmin||!D||!D.cur||D.cur.y!==THS_CT.y||D.cur.m!==THS_CT.m){sec.hidden=true;return}sec.hidden=false;
@@ -1950,9 +1951,7 @@ function renderThs(){const sec=document.getElementById('thsSec');if(!sec)return;
   const dt=o=>{let v=0;SH.forEach(s=>{const x=((o&&o.cat)||{})[s];if(x)for(const c in x)if(isD(c))v+=+x[c]||0});return v};
   const L12=D.loss&&D.loss.y===THS_CT.y&&D.loss.m===THS_CT.m&&D.loss.hasX?D.loss:null;
   const W=window;const LM=(D.lossm||{})['2026-11'];
-  if(!(LM&&LM.te)&&!W.__THS_PREV&&!W.__THS_LOAD&&window.__api){W.__THS_LOAD=1;
-    window.__api('/api/data?m=2026-11').then(r=>{const L=r.ok&&r.j&&r.j.data&&r.j.data.loss;if(L&&L.y===THS_CT.py&&L.m===THS_CT.pm)W.__THS_PREV=L;W.__THS_LOAD=2;W.__renderThs&&W.__renderThs()}).catch(()=>{W.__THS_LOAD=2;W.__renderThs&&W.__renderThs()})}
-  const a=teSum(LM&&LM.te?LM.te:W.__THS_PREV?lossTE(W.__THS_PREV):null),b=L12?teSum(lossTE(L12)):null;
+  const a={r:THS_CT.r11,t:true},b=L12?teSum(lossTE(L12)):null;
   const p11=D.prev&&D.prev.y===THS_CT.py&&D.prev.m===THS_CT.pm?D.aug:null,c12=D.sep,dim=D.cur.dim,d12=(c12&&c12.days)||0;
   const pc=(v,d=2)=>v==null||!isFinite(v)?'—':new Intl.NumberFormat('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v*100)+'%';
   const tr=v=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1}).format(v/1e6)+' tr';
@@ -1965,7 +1964,7 @@ function renderThs(){const sec=document.getElementById('thsSec');if(!sec)return;
   if(r11==null&&grp!==1||r12==null||dc==null){st='Chưa đủ số';cls='muted'}
   else if(dc<-0.02){st='Không đạt';cls='no';gap=`Doanh thu dự kiến giảm ${pc(-dc,1)} (quá 2%): cần thêm ${tr(D11*0.98-D12)} doanh thu dự kiến`}
   else{const ok1=r12>0.95||r12>=need;
-    if(!ok1){st='Chưa đạt';cls='no';gap=`Tỷ lệ bán cần thêm ${pc(need-r12)} để đạt ngưỡng ${pc(need)} (hoặc vượt 95%)`}
+    if(!ok1){st='Chưa đạt';cls='no';gap=need>0.95?`Tỷ lệ bán cần thêm hơn ${pc(0.95-r12)} để vượt 95% (mặc định đủ điều kiện)`:`Tỷ lệ bán cần thêm ${pc(need-r12)} để đạt ngưỡng ${pc(need)}`}
     else{const top=dc>=0.05&&r12>0.95;rate=top?0.015:0.01;st=top?'Vượt trội':'Đạt';cls=top?'top':'ok';
       if(!top)gap=dc<0.05&&r12<=0.95?`Để Vượt trội: doanh thu cần tăng từ 5% và tỷ lệ bán trên 95%`:dc<0.05?`Để Vượt trội: doanh thu dự kiến cần thêm ${tr(D11*1.05-D12)} (đạt +5%)`:`Để Vượt trội: tỷ lệ bán cần trên 95% (thêm ${pc(0.95-r12)})`}}
   const f=rate*D12;
@@ -1975,12 +1974,10 @@ function renderThs(){const sec=document.getElementById('thsSec');if(!sec)return;
     (b?`<tr class="sub"><td class="l muted" colspan="11" style="white-space:normal;font-size:12.5px;padding-top:0">SL T12: nhập ${new Intl.NumberFormat('vi-VN',{maximumFractionDigits:0}).format(b.n)} · bán (thực xuất + tặng) ${new Intl.NumberFormat('vi-VN',{maximumFractionDigits:0}).format(b.x)}</td></tr>`:'')+`</tbody>`;
   if(!L12)notes.push('Chưa có số nhập xuất Fresh tháng 12 (có cột SL thực xuất).');
   else if(!L12.hasT)notes.push('Số nhập xuất tháng 12 đã lưu chưa có cột SL tặng: lấy số POS / tải lại file nhập xuất từ ngày 1 để tính đủ.');
-  if(!a)notes.push(W.__THS_LOAD===1?'Đang lấy số nhập xuất tháng 11 đã lưu…':'Chưa có tỷ lệ bán tháng 11: tải file nhập xuất Fresh tháng 11 từ ngày 1 (có cột SL thực xuất, SL tặng).');
-  else if(!a.t)notes.push('Tỷ lệ bán T11 chưa gồm SL tặng: tải file nhập xuất Fresh tháng 11 từ ngày 1 (có cột SL tặng) một lần để tính đúng.');
   if(p11&&p11.days<D.prev.dim)notes.push(`Doanh thu T11 mới có đến ngày ${p11.days}: tải file doanh thu ngành hàng tháng 11 đủ tháng để so đúng.`);
   if(L12&&c12&&L12.days!==d12)notes.push(`Tỷ lệ bán tính đến ngày ${L12.days}, doanh thu đến ngày ${d12}.`);
   sub.textContent=`· số đến ngày ${Math.min(d12||0,(L12&&L12.days)||0)||'—'}/12`;
-  note.textContent=(notes.length?notes.join(' '):'')+(notes.length?' ':'')+'Doanh thu T12 dự kiến = lũy kế / số ngày có số × số ngày trong tháng.'}
+  note.textContent=(notes.length?notes.join(' '):'')+(notes.length?' ':'')+'Tỷ lệ bán T11 cố định 95,70%. Doanh thu Cá (Hải sản) + Trứng lấy từ file doanh thu ngành hàng; T12 dự kiến = lũy kế / số ngày có số × số ngày trong tháng.'}
 try{renderThs()}catch(e){console.error(e)} // lần vẽ đầu chạy trước khi khai báo ở đây xong
 // doanh thu tổng và FRESH của 1 siêu thị trong 1 ngày (từ file ngành hàng): [tổng, fresh|null]
 function fmfr(o,s,d){const t=+(((o&&o.daily)||{})[s]||{})[d]||0;const f=(((o&&o.fday)||{})[s]||{})[d];let fr=null;
