@@ -4,7 +4,7 @@
 // Gõ "menu" (hoặc "bc", "báo cáo") để hiện menu Mục tiêu ngày: bấm 1 mục thì bot gửi ảnh mục đó (ảnh tạo mỗi lần lưu số liệu).
 // Quản lý tự đăng ký 1 lần trong nhóm: "dt dk <mã siêu thị hoặc user QL>" → bot tag tên khi siêu thị cần nhắc (Hủy thủy hải sản / Bán trứng, từ 21h).
 // "dt huy dk": bỏ đăng ký của mình · "dt ds": xem siêu thị nào đã / chưa có quản lý đăng ký.
-// "dt tk": thống kê (top 5) từ đầu tháng số ngày mỗi siêu thị rơi vào diện bị nhắc tên (hủy thủy hải sản > 10%, bán trứng 3 ngày liền < 100%).
+// "dt tk": thống kê (top 5) từ đầu tháng số ngày mỗi siêu thị rơi vào diện bị nhắc tên (hủy thủy hải sản > 5%, bán trứng 3 ngày liền < 100%).
 import crypto from 'node:crypto';
 import { json } from './_lib/auth.js';
 import { readJSON, writeJSON, useRequest } from './_lib/store.js';
@@ -85,7 +85,7 @@ function nagStats(data) {
   for (const s in L.daily) {
     const D = L.daily[s]; let streak = 0;
     for (let d = 1; d <= last; d++) {
-      const a = sum(D[d], THS); if (a.n > 0 && a.h / a.n > 0.10) loss[s] = (loss[s] || 0) + 1;
+      const a = sum(D[d], THS); if (a.n > 0 && a.h / a.n > 0.05) loss[s] = (loss[s] || 0) + 1;
       if (L.hasX) { const e = sum(D[d], EGG); if (e.n > 0 && e.x / e.n < 1) { streak++; if (streak >= 3) egg[s] = (egg[s] || 0) + 1; } else streak = 0; }
     }
   }
@@ -94,7 +94,7 @@ function nagStats(data) {
 
 // Ảnh Hủy thủy hải sản / Bán trứng: chỉ tag quản lý các siêu thị cần nhắc (danh sách lưu kèm ảnh khi lưu số liệu).
 // Tài khoản LINE của quản lý: quản lý tự đăng ký trong nhóm (dt dk), chưa có thì lấy cột LINE trong file Base (nếu có).
-const NEED = { loss: ['⚠️ Hủy thủy hải sản trên 10%:', '✅ Không có siêu thị hủy thủy hải sản trên 10%.'], egg: ['⚠️ Bán trứng 3 ngày liền dưới 100%:', '✅ Không có siêu thị bán trứng 3 ngày liền dưới 100%.'] };
+const NEED = { loss: ['⚠️ Hủy thủy hải sản trên 5%:', '✅ Không có siêu thị hủy thủy hải sản trên 5%.'], egg: ['⚠️ Bán trứng 3 ngày liền dưới 100%:', '✅ Không có siêu thị bán trứng 3 ngày liền dưới 100%.'] };
 async function nagMsgs(k, m, head) {
   const tags = Array.isArray(m.tag) ? m.tag : null;
   if (!tags) return null; // ảnh lưu trước khi có tính năng: trả lời như cũ
@@ -102,13 +102,13 @@ async function nagMsgs(k, m, head) {
   const doc = await readJSON('data/current.json');
   const shops = (doc && doc.data && doc.data.shops) || {}, reg = (await readJSON(REG)) || {};
   const esc = (t) => String(t).replace(/[{}]/g, (c) => c + c);
-  const rows = tags.map((s) => { const i = shops[s] || {}; return { s, shop: i.name || s, ql: i.qlName || '', line: isUid((reg[s] || {}).u) ? reg[s].u : isUid(i.line) ? i.line : null }; });
+  const rows = tags.map((s) => { const i = shops[s] || {}, g = reg[s] || {}; return { s, shop: i.name || s, ql: i.qlName || g.n || '', line: isUid(g.u) ? g.u : isUid(i.line) ? i.line : null }; });
   const plainLines = rows.map((r) => `• ${r.ql ? r.ql + ' – ' : ''}${r.shop}`);
   // tối đa 20 người được tag trong 1 tin: chia nhiều tin nếu cần
   const tagged = [], plain = [{ type: 'text', text: [head, NEED[k][0], ...plainLines].join('\n').slice(0, 4900) }];
   for (let i = 0; i < rows.length; i += 20) {
     const part = rows.slice(i, i + 20), sub = {};
-    const lines = part.map((r, j) => { if (!r.line) return `• ${esc(r.ql ? r.ql + ' – ' : '')}${esc(r.shop)}`; const key = 'q' + j; sub[key] = { type: 'mention', mentionee: { type: 'user', userId: r.line } }; return `• {${key}} – ${esc(r.shop)}`; });
+    const lines = part.map((r, j) => { if (!r.line) return `• ${esc(r.ql ? r.ql + ' – ' : '')}${esc(r.shop)}`; const key = 'q' + j; sub[key] = { type: 'mention', mentionee: { type: 'user', userId: r.line } }; return `• {${key}}${r.ql ? ' (' + esc(r.ql) + ')' : ''} – ${esc(r.shop)}`; });
     const text = (i === 0 ? [esc(head), NEED[k][0]] : []).concat(lines).join('\n').slice(0, 4900);
     tagged.push(Object.keys(sub).length ? { type: 'textV2', text, substitution: sub } : { type: 'text', text: text.replace(/\{\{/g, '{').replace(/\}\}/g, '}') });
   }
@@ -169,7 +169,7 @@ export default {
             const who = (s) => { const i = shops[s] || {}, q = i.qlName || (reg[s] || {}).n || ''; return `${q ? q + ' – ' : ''}${i.name || s}`; };
             const top = (o) => Object.entries(o).sort((a, b) => b[1] - a[1] || who(a[0]).localeCompare(who(b[0]))).slice(0, 5).map(([s, n], i) => `${i + 1}. ${who(s)}: ${n} ngày`);
             const A = top(st.loss), B = top(st.egg);
-            const out = [`📋 Thống kê nhắc tên tháng ${st.m} (đến ngày ${st.last}/${st.m})`, '', '🐟 Top 5 hủy thủy hải sản trên 10%:', ...(A.length ? A : ['✅ Không có siêu thị nào']), '', '🥚 Top 5 bán trứng 3 ngày liền dưới 100%:',
+            const out = [`📋 Thống kê nhắc tên tháng ${st.m} (đến ngày ${st.last}/${st.m})`, '', '🐟 Top 5 hủy thủy hải sản trên 5%:', ...(A.length ? A : ['✅ Không có siêu thị nào']), '', '🥚 Top 5 bán trứng 3 ngày liền dưới 100%:',
               ...(!st.hasX ? ['(File nhập xuất chưa có cột SL thực xuất)'] : B.length ? B : ['✅ Không có siêu thị nào'])];
             await reply(token, ev.replyToken, out.join('\n'));
             continue;
@@ -191,7 +191,7 @@ export default {
           const nm = await lineName(token, src), at = new Date().toISOString();
           hit.forEach((s) => { reg[s] = { u: src.userId, n: nm, at }; });
           await writeJSON(REG, reg);
-          await reply(token, ev.replyToken, `✅ Đã ghi nhận ${nm || 'bạn'} quản lý: ${hit.map(lbl).join(', ')}.\nTừ 21h, khi siêu thị hủy thủy hải sản trên 10% hoặc bán trứng 3 ngày liền dưới 100%, bot sẽ tag tên bạn.`);
+          await reply(token, ev.replyToken, `✅ Đã ghi nhận ${nm || 'bạn'} quản lý: ${hit.map(lbl).join(', ')}.\nTừ 21h, khi siêu thị hủy thủy hải sản trên 5% hoặc bán trứng 3 ngày liền dưới 100%, bot sẽ tag tên bạn.`);
           continue;
         }
         const isMenu = MENU.test(noAcc(t));
