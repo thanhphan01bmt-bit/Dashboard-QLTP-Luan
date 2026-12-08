@@ -126,7 +126,7 @@ export default {
               if (sub.u === me.u) return null;
               const sc = who(sub.u);
               if (!sc) return null;
-              const body = sc === 'all' ? notice : (per[sc] ??= shopNotice(data, doc.meta, sc) || `Số liệu đã được cập nhật lúc ${hm}.`);
+              const body = sc === 'all' ? notice : (per[sc] ??= sc.split(',').map((x) => shopNotice(data, doc.meta, x)).filter(Boolean).join(' · ').slice(0, 300) || `Số liệu đã được cập nhật lúc ${hm}.`);
               return { title: 'DT KV Luân · số liệu mới', body, url: '/#muctieu', tag: 'kv-update' };
             };
             return await Promise.race([sendEach(pick, new URL(req.url).origin), timeout(8000)]);

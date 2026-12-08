@@ -1,9 +1,11 @@
-// Giới hạn dữ liệu cho tài khoản "Chỉ xem": chỉ giữ số liệu của siêu thị được gán.
-const pick = (o, s) => (o && typeof o === 'object' && s in o ? { [s]: o[s] } : {});
+// Giới hạn dữ liệu cho tài khoản "Chỉ xem": chỉ giữ số liệu của (các) siêu thị được gán. s: 1 mã hoặc nhiều mã cách nhau dấu phẩy.
+export const shopList = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
+const pick = (o, s) => { const out = {}; if (o && typeof o === 'object') for (const k of shopList(s)) if (k in o) out[k] = o[k]; return out; };
 
 // Siêu thị của tài khoản: gán trong Quản lý tài khoản; chưa gán thì thử khớp tên đăng nhập với mã user QL của siêu thị.
 export function shopOf(me, data) {
-  if (me.shop) return me.shop === 'all' || (data && data.shops && data.shops[me.shop]) ? me.shop : null;
+  if (me.shop === 'all') return 'all';
+  if (me.shop) { const ok = shopList(me.shop).filter((s) => data && data.shops && data.shops[s]); return ok.length ? ok.join(',') : null; }
   const shops = (data && data.shops) || {};
   const hit = Object.keys(shops).find((s) => shops[s] && shops[s].ql && String(shops[s].ql) === me.u);
   return hit || null;
@@ -20,13 +22,14 @@ const month = (m, s) => {
 
 export function filterShop(d, s) {
   const out = { ...d, shops: pick(d.shops, s), aug: month(d.aug, s), sep: month(d.sep, s) };
-  if (Array.isArray(d.fresh)) out.fresh = d.fresh.filter((r) => r[0] === s);
+  const S = new Set(shopList(s));
+  if (Array.isArray(d.fresh)) out.fresh = d.fresh.filter((r) => S.has(r[0]));
   if (d.loss) {
     const L = d.loss, nl = { ...L, rows: pick(L.rows, s), daily: pick(L.daily, s) };
     const codes = new Set();
-    if (L.pr) { nl.pr = pick(L.pr, s); (nl.pr[s] || []).forEach((a) => codes.add(a[0])); }
-    if (L.prd) { nl.prd = { ...L.prd, s: pick(L.prd.s, s) }; ((nl.prd.s || {})[s] || []).forEach((a) => codes.add(a[0])); }
-    if (L.px) { nl.px = pick(L.px, s); Object.keys(nl.px[s] || {}).forEach((c) => codes.add(c)); }
+    if (L.pr) { nl.pr = pick(L.pr, s); for (const k in nl.pr) (nl.pr[k] || []).forEach((a) => codes.add(a[0])); }
+    if (L.prd) { nl.prd = { ...L.prd, s: pick(L.prd.s, s) }; for (const k in nl.prd.s || {}) (nl.prd.s[k] || []).forEach((a) => codes.add(a[0])); }
+    if (L.px) { nl.px = pick(L.px, s); for (const k in nl.px) Object.keys(nl.px[k] || {}).forEach((c) => codes.add(c)); }
     if (L.prod) { nl.prod = {}; for (const c of codes) if (L.prod[c]) nl.prod[c] = L.prod[c]; }
     if (L.cpd) nl.cpd = pick(L.cpd, s);
     if (L.last) nl.last = { ...L.last, rows: pick(L.last.rows, s), pr: L.last.pr ? pick(L.last.pr, s) : null, ...(L.last.px ? { px: pick(L.last.px, s) } : {}) };

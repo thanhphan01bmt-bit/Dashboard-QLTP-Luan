@@ -31,6 +31,7 @@ function menuMsg() {
       item('egg', '3. Tỷ lệ bán trứng'),
       item('fresh', '4. Hiệu quả Fresh'),
       item('loss', '5. Hủy thủy hải sản'),
+      item('hof', '🏆 Bảng vinh danh'),
     ] } },
   };
 }
@@ -146,7 +147,7 @@ export default {
           if (!m) { await reply(token, ev.replyToken, `Chưa có ảnh ${IMG_KEYS[k]}. Ảnh được tạo mỗi lần lưu số liệu trên dashboard.`); continue; }
           const u = imgUrl(new URL(req.url).origin, k, m.at);
           const img = { type: 'image', originalContentUrl: u, previewImageUrl: u };
-          const head = `${IMG_KEYS[k]} · toàn khu vực · số liệu lưu lúc ${fmtVN(m.at)}`;
+          const head = k === 'hof' && m.txt ? `${m.txt}\n(số liệu lưu lúc ${fmtVN(m.at)})` : `${IMG_KEYS[k]} · toàn khu vực · số liệu lưu lúc ${fmtVN(m.at)}`;
           // Hủy thủy hải sản / Bán trứng trong nhóm: từ 21h tag quản lý cần nhắc; trước 21h trả ảnh, không tag ai
           const nag = grp && NEED[k] && process.env.LINE_TAG_ALL !== '0' && vnNow().date.getUTCHours() >= NAG_HOUR ? await nagMsgs(k, m, head) : null;
           if (nag) { await replyRaw(token, ev.replyToken, [...nag.tagged, img], nag.plain && [...nag.plain, img]); continue; }

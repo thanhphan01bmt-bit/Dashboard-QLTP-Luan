@@ -3,7 +3,9 @@ import { json, fail, currentUser, sameOriginWrite, readBody, loadUsers, saveUser
 import { useRequest } from './_lib/store.js';
 
 const pub = (x) => ({ u: x.u, name: x.name || x.u, role: x.role, shop: x.shop || '', disabled: !!x.disabled, created: x.created, updated: x.updated });
-const shopOk = (v) => v === '' || v === 'all' || /^[A-Za-z0-9_-]{1,20}$/.test(v);
+// '' (chưa gán), 'all', 1 mã hoặc tối đa 5 mã siêu thị cách nhau dấu phẩy
+const shopOk = (v) => v === '' || v === 'all' || /^[A-Za-z0-9_-]{1,20}(,[A-Za-z0-9_-]{1,20}){0,4}$/.test(v);
+const normShop = (v) => { const a = [...new Set(String(v || '').split(',').map((x) => x.trim()).filter(Boolean))]; return a.includes('all') ? 'all' : a.join(','); };
 
 export default {
   async fetch(req) {
@@ -34,7 +36,7 @@ export default {
           if (rec) return fail('Tên đăng nhập này đã có.');
           if (!roleOk(b.role)) return fail('Quyền không hợp lệ.');
           if (!b.password || String(b.password).length < 6) return fail('Mật khẩu cần ít nhất 6 ký tự.');
-          const shop = String(b.shop || '');
+          const shop = normShop(b.shop);
           if (!shopOk(shop)) return fail('Siêu thị không hợp lệ.');
           db.users.push({ u, name: String(b.name || u).slice(0, 60), role: b.role, shop, hash: await hashPassword(b.password), pwVer: 0, created: now, updated: now });
           break;
@@ -44,7 +46,7 @@ export default {
           if (b.role !== undefined) { if (!roleOk(b.role)) return fail('Quyền không hợp lệ.'); rec.role = b.role; }
           if (b.name !== undefined) rec.name = String(b.name || u).slice(0, 60);
           if (b.disabled !== undefined) rec.disabled = !!b.disabled;
-          if (b.shop !== undefined) { const shop = String(b.shop || ''); if (!shopOk(shop)) return fail('Siêu thị không hợp lệ.'); rec.shop = shop; }
+          if (b.shop !== undefined) { const shop = normShop(b.shop); if (!shopOk(shop)) return fail('Siêu thị không hợp lệ.'); rec.shop = shop; }
           rec.updated = now;
           break;
         }

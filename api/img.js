@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import { json, fail, currentUser, sameOriginWrite, readBody } from './_lib/auth.js';
 import { useRequest, readJSON, writeJSON, writeBuf, readBuf } from './_lib/store.js';
 
-export const IMG_KEYS = { dt: 'Doanh thu', fresh: 'Hiệu quả Fresh', loss: 'Hủy thủy hải sản', egg: 'Tỷ lệ bán trứng', bill: 'Lượt khách & giá trị bill' };
+export const IMG_KEYS = { dt: 'Doanh thu', fresh: 'Hiệu quả Fresh', loss: 'Hủy thủy hải sản', egg: 'Tỷ lệ bán trứng', bill: 'Doanh thu theo ngành hàng', hof: 'Bảng vinh danh' };
 const META = 'img/meta.json';
 const sig = (k, v) => crypto.createHmac('sha256', String(process.env.SESSION_SECRET || '')).update(`img|${k}|${v}`).digest('base64url').slice(0, 24);
 export const imgMeta = () => readJSON(META);
@@ -36,6 +36,8 @@ export default {
         m[b.k] = { at: String(b.at), size: buf.length };
         // mục Hủy thủy hải sản / Bán trứng: danh sách siêu thị cần nhắc (bot LINE tag quản lý)
         if (Array.isArray(b.tag)) m[b.k].tag = b.tag.map(String).filter((x) => /^[\w.-]{1,20}$/.test(x)).slice(0, 300);
+        // Bảng vinh danh: câu chúc mừng gửi kèm ảnh
+        if (b.k === 'hof') { if (typeof b.txt === 'string' && b.txt.trim()) m.hof.txt = b.txt.slice(0, 1500); }
         await writeJSON(META, m);
         return json({ ok: true });
       }

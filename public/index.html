@@ -210,6 +210,8 @@ tr.muted-row td{color:var(--muted)}
 #tabCat,#catSec{display:none!important} /* đã bỏ phần thi đua ngành hàng */
 #tabComp,#compSec{display:none!important} /* đã bỏ bảng thi đua quản lý */
 #goalLoss tr.lxph th{background:var(--soft,rgba(127,127,127,.08));font-size:12.5px;font-weight:600}#goalLoss tr.lxp td{font-size:13px}
+#goalHof td.hc{font-weight:700;white-space:nowrap}#goalHof th:nth-child(2),#goalHof td:nth-child(2){width:30px;text-align:center;padding-left:4px;padding-right:4px}#goalHof td.hc{width:1%}#goalHof td.hs{font-weight:600}#goalHof tr.hg td{border-top:2px solid var(--grid)}#hofBox{margin:14px 0 4px}
+.spick{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.sp-chip{background:rgba(127,127,127,.12);border-radius:99px;padding:2px 4px 2px 9px;font-size:12.5px;white-space:nowrap}.sp-chip button{border:0;background:none;color:var(--bad);cursor:pointer;font-weight:700;padding:0 4px}.spick select{font:inherit;font-size:12.5px;max-width:220px}
 #goalBill tr.grp th{background:var(--soft,rgba(127,127,127,.08));font-weight:700}#goalBill tr.grp.fm th:first-child{color:var(--fmcg)}#goalBill tr.grp.fr th:first-child{color:var(--fresh)}
 .wrap:not(.v-prod) #prodSec{display:none}
 .posbm{font-size:13px;line-height:1.55;background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
@@ -543,7 +545,7 @@ body.pv .wrap{padding-bottom:120px}
         <div class="fld"><label for="nuN">Tên hiển thị</label><input id="nuN" placeholder="vd: Nguyễn Văn A"></div>
         <div class="fld"><label for="nuR">Quyền</label><select id="nuR"><option value="viewer">Chỉ xem</option><option value="editor">Cập nhật dữ liệu</option><option value="admin">Quản trị</option></select></div>
         <div class="fld"><label for="nuP">Mật khẩu (ít nhất 6 ký tự)</label><input id="nuP" autocomplete="new-password" required></div>
-        <div class="fld" id="nuSWrap"><label for="nuS">Siêu thị được xem (quyền Chỉ xem)</label><select id="nuS"></select></div>
+        <div class="fld" id="nuSWrap"><label>Siêu thị được xem (quyền Chỉ xem, chọn 1–5 siêu thị)</label><div id="nuS"></div></div>
       </div>
       <div class="row" style="justify-content:space-between"><span class="msg-err" id="usersMsg" role="status"></span><button class="btn primary" type="submit">Thêm tài khoản</button></div>
     </form>
@@ -642,6 +644,7 @@ body.pv .wrap{padding-bottom:120px}
     <div id="goalBlk1"><h3 class="gh" id="gh1">1. Doanh thu</h3>
     <div class="ghero" id="goalHero" hidden></div>
     <div class="tbl-wrap"><table id="goalTbl"></table></div></div>
+    <div id="hofBox" hidden><h3 class="gh" id="gh0">🏆 Bảng vinh danh</h3><div class="tbl-wrap"><table id="goalHof"></table></div></div>
     <div class="goal2">
       <div><h3 class="gh" id="gh5">2. Doanh thu theo ngành hàng</h3><div class="tbl-wrap"><table id="goalBill"></table></div></div>
       <div><h3 class="gh" id="gh4">3. Tỷ lệ bán Trứng</h3><div class="tbl-wrap"><table id="goalEgg"></table></div></div>
@@ -880,6 +883,7 @@ async function renderGoalPages(opt={}){
     const ch=Math.min(PH,y+MG-20),im=document.createElement('canvas');im.width=PW*S;im.height=ch*S;const g=im.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,im.width,im.height);
     g.drawImage(cv,0,0,PW*S,ch*S,0,0,PW*S,ch*S);g.font=`400 ${11*S}px ${F}`;g.fillStyle=C.muted;g.textAlign='right';g.textBaseline='middle';g.fillText('Doanh thu khu vực QLTP Luân · luan56605.app',PW*S-MG*S,ch*S-14*S);
     return await new Promise(r=>im.toBlob(r,opt.jpeg?'image/jpeg':'image/png',.85))}
+  if(!document.getElementById('hofBox').hidden)table(T('gh0'),document.getElementById('goalHof'));
   table(T('gh5'),document.getElementById('goalBill'));
   table(T('gh4'),document.getElementById('goalEgg'));
   table(T('gh2'),document.getElementById('goalFresh'));
@@ -901,7 +905,7 @@ async function saveImg(blob,name){if(!blob){alert('Không tạo được ảnh.'
   if(matchMedia('(max-width:760px)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e&&e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 async function withBusy(btn,fn){const old=btn.innerHTML;btn.disabled=true;btn.textContent='Đang tạo ảnh…';try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;await fn()}catch(e){console.error(e);alert('Không tạo được ảnh.')}finally{btn.disabled=false;btn.innerHTML=old}}
-async function goalImage(btn){await withBusy(btn,async()=>{const b=await renderGoalPages({image:true,secs:[['gh1','goalTbl'],['gh5','goalBill'],['gh4','goalEgg'],['gh2','goalFresh'],['gh3','goalLoss']]});
+async function goalImage(btn){await withBusy(btn,async()=>{const b=await renderGoalPages({image:true,secs:[['gh1','goalTbl'],...(document.getElementById('hofBox').hidden?[]:[['gh0','goalHof']]),['gh5','goalBill'],['gh4','goalEgg'],['gh2','goalFresh'],['gh3','goalLoss']]});
   await saveImg(b,imgName((document.getElementById('goalTitle')||{}).textContent||'Muc_tieu_ngay'))})}
 async function cardImage(sec,btn){await withBusy(btn,async()=>{
   const h=sec.querySelector('.sec-title h2'),title=((h&&h.textContent)||'').replace(/\s+/g,' ').trim(),note=((sec.querySelector('.sec-title .note')||{}).textContent||'').replace(/\s+/g,' ').trim();
@@ -997,8 +1001,10 @@ const ALL=SHOPS.map(shopStats);
 
 // ---- header
 const sel=document.getElementById('shopSel');
-const VIEW_SHOP=D.viewer&&D.viewer.shop&&D.shops[D.viewer.shop]?D.viewer.shop:null; // tài khoản chỉ xem 1 siêu thị
-sel.innerHTML=(VIEW_SHOP?'':'<option value="all">Toàn khu vực ('+SHOPS.length+' siêu thị)</option>')+
+// tài khoản chỉ xem: 1 siêu thị (khóa ô chọn) hoặc 2–5 siêu thị (chọn trong các siêu thị được gán)
+const VIEWER=!!(D.viewer&&D.viewer.shop),VSET=new Set(VIEWER?String(D.viewer.shop).split(',').filter(x=>D.shops[x]):[]);
+const VIEW_SHOP=VIEWER&&VSET.size===1?[...VSET][0]:null;
+sel.innerHTML=(VIEW_SHOP?'':'<option value="all">'+(VIEWER?'Các siêu thị của bạn ('+SHOPS.length+' siêu thị)':'Toàn khu vực ('+SHOPS.length+' siêu thị)')+'</option>')+
   [...SHOPS].sort((a,b)=>D.shops[a].name.localeCompare(D.shops[b].name,'vi')).map(s=>`<option value="${s}">${s} · ${esc(D.shops[s].name)}</option>`).join('');
 document.getElementById('meta').innerHTML=
   `<span class="chip">Doanh thu ngành hàng đến <b>${d9}/${MM}/${Y}</b></span><span class="chip m-hide">So sánh: tháng ${P}/${PY} (${PDIM} ngày)</span>`;
@@ -1008,7 +1014,7 @@ try{const v=localStorage.getItem('qltp-shop');if(v&&(v==='all'||D.shops[v]))cur=
 if(VIEW_SHOP){document.body.classList.add('viewer-shop');cur=VIEW_SHOP;sel.value=VIEW_SHOP;sel.disabled=true;sel.title='Tài khoản của bạn chỉ xem được siêu thị này'}
 sel.value=cur;
 sel.addEventListener('change',()=>setShop(sel.value));
-function setShop(v){if(VIEW_SHOP&&v!==VIEW_SHOP)return;cur=v;sel.value=v;try{localStorage.setItem('qltp-shop',v)}catch(e){}render()}
+function setShop(v){if(VIEW_SHOP&&v!==VIEW_SHOP)return;if(VIEWER&&v!=='all'&&!VSET.has(v))return;cur=v;sel.value=v;try{localStorage.setItem('qltp-shop',v)}catch(e){}render()}
 
 // ---- trend chart
 const tEl=document.getElementById('trend');let trendData=null;
@@ -1097,7 +1103,7 @@ function render(){
    if(!gi.dataset.bound){gi.dataset.bound=1;gi.addEventListener('change',()=>{const v=Math.max(-50,Math.min(100,+gi.value||0));if(v!==gp&&window.__setGoal)window.__setGoal(v)})}
    applyEditor();
    {const b=document.getElementById('goalPdf');const noAcc=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');b.onclick=()=>exportGoalPdf(b,`Muc_tieu_ngay_${d9}-${M}-${D.cur.y}_${noAcc(scopeName)}.pdf`)}
-   const left=Math.max(1,DIM9-d9+1);const scope=cur==='all'?SHOPS:[cur];const scopeName=cur==='all'?'Toàn khu vực':shopName(cur);
+   const left=Math.max(1,DIM9-d9+1);const scope=cur==='all'?SHOPS:[cur];const scopeName=cur==='all'?(VIEWER?'Các siêu thị của bạn':'Toàn khu vực'):shopName(cur);
    // giờ cập nhật: lúc lưu số liệu (đang xem trước thì lấy giờ hiện tại); chỉ ghi giờ khi lưu trong chính ngày đổ báo cáo
    const upAt=(()=>{const iso=(typeof PREVIEW_D!=='undefined'&&PREVIEW_D)?null:(window.__META||{}).updatedAt;const dt=iso?new Date(iso):new Date();
      const vn=new Date(dt.getTime()+7*3600e3);const same=vn.getUTCFullYear()===D.cur.y&&vn.getUTCMonth()+1===M&&vn.getUTCDate()===d9;
@@ -1123,6 +1129,27 @@ function render(){
    const wowOf=ss=>{if(!fullDay)return null;const a=ss.reduce((t,s)=>t+dv(s,d9),0),b=ss.reduce((t,s)=>t+dv(s,d9-7),0);return a>0&&b>0?a/b-1:null};
    const streakOf=s=>{const G=rev(s).goal;if(!(G>0)||lastFull<1)return null;let cum=0;const ok=[];for(let k=1;k<=lastFull;k++){const need=isNewS(s)?NEWG:Math.max(0,(G-cum)/(DIM9-k+1));ok[k]=dv(s,k)>=need;cum+=dv(s,k)}
      let n=0;const st=ok[lastFull];for(let k=lastFull;k>=1&&ok[k]===st;k--)n++;return{st,n}};
+   // ===== Bảng vinh danh (xem toàn khu vực): chuỗi ngày đạt mục tiêu, vượt mục tiêu ngày, tiến bộ 7 ngày, hủy thủy hải sản thấp, bán trứng tốt =====
+   {const box=document.getElementById('hofBox'),ht=document.getElementById('goalHof');const SS=SHOPS.filter(s=>(D.shops||{})[s]);
+    if(cur!=='all'||SS.length<2||lastFull<1){box.hidden=true;if(cur==='all')window.__hofTxt=null}else{
+     const needAt=(s,k)=>{if(isNewS(s))return NEWG;const G=rev(s).goal;let cum=0;for(let i=1;i<k;i++)cum+=dv(s,i);return Math.max(0,(G-cum)/(DIM9-k+1))};
+     const nm=s=>esc(shopName(s)),rows=[],TX=[];const add=(cat,list,sh)=>{if(list.length)TX.push(`${cat}: ${list.map(x=>shopName(x.s)+(sh?` (${sh(x)})`:'')).join(', ')}`);list.forEach((x,i)=>rows.push(`<tr${i===0?' class="hg"':''}><td class="hc">${i===0?cat:''}</td><td>${['🥇','🥈','🥉'][i]||''}</td><td class="l hs">${nm(x.s)}</td><td class="l">${x.t}</td></tr>`))};
+     // 1) chuỗi ngày liền đạt mục tiêu doanh thu ngày (tính đến ngày đã đủ số)
+     add('🔥 Chuỗi ngày đạt MT',SS.map(s=>({s,k:streakOf(s)})).filter(x=>x.k&&x.k.st&&x.k.n>=2).sort((a,b)=>b.k.n-a.k.n||dv(b.s,lastFull)-dv(a.s,lastFull)).slice(0,3).map(x=>({s:x.s,t:`${x.k.n} ngày liền đạt mục tiêu doanh thu (đến ${lastFull}/${M})`,z:`${x.k.n} ngày`})),x=>x.z);
+     // 2) vượt mục tiêu ngày cao nhất (ngày đã đủ số gần nhất)
+     add(`🚀 Vượt MT ngày ${lastFull}/${M}`,SS.map(s=>{const nd=needAt(s,lastFull),v=dv(s,lastFull);return{s,r:nd>0?v/nd:null,v}}).filter(x=>x.r!=null&&x.r>=1).sort((a,b)=>b.r-a.r).slice(0,3).map(x=>({s:x.s,t:`đạt ${pct(x.r)} mục tiêu ngày (${tr1(x.v)} tr)`,z:pct(x.r)})),x=>x.z);
+     // 3) tiến bộ nhất: doanh thu 7 ngày gần nhất so 7 ngày trước đó
+     const w=(s,a,b)=>{let t=0;for(let k=a;k<=b;k++)t+=dv(s,k);return t};
+     add('📈 Tiến bộ 7 ngày',SS.map(s=>{const a=w(s,lastFull-6,lastFull),b=w(s,lastFull-13,lastFull-7);return{s,g:a>0&&b>0?a/b-1:null,a}}).filter(x=>x.g!=null&&x.g>0).sort((a,b)=>b.g-a.g).slice(0,3).map(x=>({s:x.s,t:`doanh thu 7 ngày +${pct(x.g)} so 7 ngày trước (${tr1(x.a)} tr)`,z:'+'+pct(x.g)})),x=>x.z);
+     // 4) hủy thủy hải sản thấp nhất, chỉ siêu thị hủy ≤ 5% (lũy kế tháng) · 5) bán trứng tốt nhất, chỉ siêu thị bán ≥ 100% nhập (lũy kế tháng)
+     const LR=D.loss&&D.loss.y===D.cur.y&&D.loss.m===M&&D.loss.rows||null;
+     if(LR){const agg=(s,re)=>{let n=0,h=0,x=0;const o=LR[s]||{};for(const c in o)if(re.test(String(c).normalize('NFC'))){n+=+o[c][0]||0;h+=+o[c][1]||0;x+=+o[c][3]||0}return{n,h,x}};
+       const TH=SS.map(s=>({s,...agg(s,/^th[uủ]y h[aả]i s[aả]n/i)})).filter(x=>x.n>0);const avgN=TH.reduce((t,x)=>t+x.n,0)/(TH.length||1);
+       add('🐟 Hủy thủy hải sản thấp',TH.filter(x=>x.n>=avgN*0.3&&x.h/x.n<=0.05).sort((a,b)=>a.h/a.n-b.h/b.n).slice(0,3).map(x=>({s:x.s,t:`hủy / nhập lũy kế tháng ${pct(x.h/x.n)}`,z:pct(x.h/x.n)})),x=>x.z);
+       if(D.loss.hasX)add('🥚 Bán trứng tốt',SS.map(s=>({s,...agg(s,/^tr[uứ]ng/i)})).filter(x=>x.n>0&&x.x/x.n>=1).sort((a,b)=>b.x/b.n-a.x/a.n).slice(0,3).map(x=>({s:x.s,t:`bán / nhập trứng lũy kế tháng ${pct(x.x/x.n)}`,z:pct(x.x/x.n)})),x=>x.z)}
+     window.__hofTxt=rows.length?[`🏆 Bảng vinh danh · số đến hết ngày ${lastFull}/${M}`,'🎉 Chúc mừng các siêu thị:',...TX].join('\n'):null;
+     box.hidden=!rows.length;document.getElementById('gh0').innerHTML=`🏆 Bảng vinh danh <small>số đến hết ngày ${lastFull}/${M}</small>`;
+     ht.innerHTML=`<thead><tr><th class="l">Hạng mục</th><th></th><th class="l">Siêu thị</th><th class="l">Thành tích</th></tr></thead><tbody>${rows.join('')}</tbody>`}}
    const wowCell=(v,tag='td')=>v==null?`<${tag} class="muted">—</${tag}>`:`<${tag} class="${v>=0?'pos':'neg'}">${sgn(v)}</${tag}>`;
    const stkCell=x=>!x?'<td class="muted">—</td>':x.st?`<td class="pos" title="${x.n} ngày liền đạt cần/ngày">${x.n>=2?'🔥 ':''}${x.n} ngày đạt</td>`:`<td class="${x.n>=3?'neg':'muted'}" title="${x.n} ngày liền hụt cần/ngày">${x.n>=2?'⚠️ ':''}<b>${x.n} ngày hụt</b></td>`;
    const TT={aug:tot(RR.map(r=>r.aug)),day:tot(RR.map(r=>r.day)),goal:tot(RR.map(r=>r.goal)),proj:tot(RR.map(r=>r.proj)),avg:tot(RR.map(r=>r.avg)),cum:tot(RR.map(r=>r.cum))};{const O=RR.filter(r=>!r.nw);TT.need=Math.max(0,(tot(O.map(r=>r.goal))-(tot(O.map(r=>r.cum))-tot(O.map(r=>r.day))))/left)+NEWG*(RR.length-O.length)}
@@ -1487,11 +1514,11 @@ function render(){
     // bảng tính sẵn: lưu kèm số liệu để tài khoản chỉ xem (chỉ có số liệu 1 siêu thị) vẫn xem được xếp hạng
     const snapRow=c=>{const i=D.shops[c.s]||{};return{s:c.s,n:shopName(c.s),qn:i.qlName||'',ql:i.ql||'',ch:c.ch,thr:c.thr,thi:c.thi,eg:c.eg,isNew:!!c.isNew,p1:c.p1||0,p2:c.p2||0,p3:c.p3||0,tot:c.tot||0,prize:c.prize||0,bot:c.bot||0,ok:c.ok!==false}};
     const others=cs.filter(c=>!rk.includes(c));
-    if(!VIEW_SHOP)window.__RANK={rk:rk.map(snapRow),ot:others.map(snapRow)};
-    const SN=VIEW_SHOP?D.rankSnap:window.__RANK;const NM={};if(SN)[...SN.rk,...SN.ot].forEach(r=>NM[r.s]=r);
-    if(VIEW_SHOP){rk.length=0;others.length=0;if(SN){SN.rk.forEach(r=>rk.push(r));SN.ot.forEach(r=>others.push(r))}}
+    if(!VIEWER)window.__RANK={rk:rk.map(snapRow),ot:others.map(snapRow)};
+    const SN=VIEWER?D.rankSnap:window.__RANK;const NM={};if(SN)[...SN.rk,...SN.ot].forEach(r=>NM[r.s]=r);
+    if(VIEWER){rk.length=0;others.length=0;if(SN){SN.rk.forEach(r=>rk.push(r));SN.ot.forEach(r=>others.push(r))}}
     const shopName0=shopName,shopNameR=s=>(NM[s]&&NM[s].n)||shopName0(s);
-    const rowS=s=>!VIEW_SHOP||s===VIEW_SHOP?` tabindex="0" data-s="${s}"`:'';
+    const rowS=s=>!VIEWER||VSET.has(s)?` tabindex="0" data-s="${s}"`:'';
     const mgrCell=s=>{const i=NM[s]?{qlName:NM[s].qn,ql:NM[s].ql}:(D.shops[s]||{});return i.qlName?`<div class="shopcell"><span style="font-weight:600">${esc(i.qlName)}</span><small>User ${esc(i.ql||'')}</small></div>`:`<div class="shopcell"><span class="muted">Chưa có tên QL</span><small>${esc(shopNameR(s))}</small></div>`};
     const cell=(val,pts,max,cls)=>`<td><span class="${cls||''}">${val}</span><small class="pts">${f1.format(pts)}/${max}</small></td>`;
     const dtV=c=>c.ch==null?'—':sgn(c.ch),dtC=c=>c.ch==null?'':c.ch>=GOALG-1e-9?'pos':'neg';
@@ -1499,9 +1526,9 @@ function render(){
     const egV=c=>c.eg==null?'—':pct(c.eg),egC=c=>c.eg==null?'':c.eg>=1?'pos':'neg';
     let h=`<thead><tr><th>#</th><th class="l">Quản lý</th><th title="DT dự kiến tháng ${M} so tháng ${P} · mục tiêu ${gLbl}">DT so T${P}<br><small>MT ${gLbl}</small></th><th title="SL hủy (hủy tồn + mất mát) ÷ SL nhập ngành thủy hải sản, lũy kế tháng ${M}${AR!=null?` · toàn khu vực ${pct(AR)}`:''}">% hủy<br><small>Thủy hải sản</small></th><th title="SL thực xuất ÷ SL thực nhập ngành trứng, lũy kế tháng ${M}">Bán / nhập<br><small>Trứng</small></th><th class="l">Tổng điểm</th><th class="l" title="Top 1: ${przTxt(PRZ[0])} · Top 2: ${przTxt(PRZ[1])} · Top 3: ${przTxt(PRZ[2])}. Điều kiện: DT dự kiến so T${P} từ ${gLbl} trở lên">Thưởng</th></tr></thead><tbody>`;
     const przCell=c=>c.prize?`<td class="l"><span class="pill up">${['🥇','🥈','🥉'][c.prize-1]} ${przTxt(PRZ[c.prize-1])}</span></td>`:c.ok===false?`<td class="l"><span class="pill down" title="Cần DT dự kiến so T${P} từ ${gLbl}">Chưa đạt MT DT</span></td>`:'<td class="l muted">—</td>';
-    if(VIEW_SHOP&&!SN)h+=`<tr><td colspan="7" class="l muted" style="white-space:normal">Bảng xếp hạng sẽ có sau lần cập nhật số liệu tới.</td></tr>`;
-    if(!VIEW_SHOP&&!L)h+=`<tr><td colspan="7" class="l muted" style="white-space:normal">Chưa có file nhập xuất Fresh tháng ${M}: tiêu chí hủy thủy hải sản và bán / nhập trứng tạm tính 0 điểm.</td></tr>`;
-    else if(!VIEW_SHOP&&!HX)h+=`<tr><td colspan="7" class="l muted" style="white-space:normal">File nhập xuất Fresh chưa có cột "SL thực xuất": tiêu chí bán / nhập trứng tạm tính 0 điểm.</td></tr>`;
+    if(VIEWER&&!SN)h+=`<tr><td colspan="7" class="l muted" style="white-space:normal">Bảng xếp hạng sẽ có sau lần cập nhật số liệu tới.</td></tr>`;
+    if(!VIEWER&&!L)h+=`<tr><td colspan="7" class="l muted" style="white-space:normal">Chưa có file nhập xuất Fresh tháng ${M}: tiêu chí hủy thủy hải sản và bán / nhập trứng tạm tính 0 điểm.</td></tr>`;
+    else if(!VIEWER&&!HX)h+=`<tr><td colspan="7" class="l muted" style="white-space:normal">File nhập xuất Fresh chưa có cột "SL thực xuất": tiêu chí bán / nhập trứng tạm tính 0 điểm.</td></tr>`;
     rk.forEach((c,i)=>{h+=`<tr${rowS(c.s)} class="${cur===c.s?'sel':''}"><td><span class="rk ${c.prize?'top top'+c.prize:(c.bot?'hot':'')}">${i+1}</span></td><td class="l">${mgrCell(c.s)}</td>`+
       cell(dtV(c),c.p1,W1,dtC(c))+cell(thV(c),c.p2,W2,thC(c))+cell(egV(c),c.p3,W3,egC(c))+
       `<td class="l"><span class="cbar"><i style="width:${c.tot}%"></i></span><b>${f1.format(c.tot)}</b></td>${przCell(c)}</tr>`});
@@ -2525,12 +2552,12 @@ function withAll(fn){const s=$('shopSel');if(!s||s.value==='all')return fn();
 const areaSummary=()=>withAll(goalSummary);
 // Ảnh mục Doanh thu toàn khu vực (vẽ xong đồng bộ rồi mới trả lại phạm vi đang xem).
 // Ảnh 5 mục Mục tiêu ngày (toàn khu vực) gửi lên máy chủ sau mỗi lần lưu, để bot LINE trả ảnh khi có người bấm menu.
-window.__botImages=async at=>{const K=[['dt','gh1','goalTbl'],['bill','gh5','goalBill'],['egg','gh4','goalEgg'],['fresh','gh2','goalFresh'],['loss','gh3','goalLoss']];
+window.__botImages=async at=>{const K=[['dt','gh1','goalTbl'],['hof','gh0','goalHof'],['bill','gh5','goalBill'],['egg','gh4','goalEgg'],['fresh','gh2','goalFresh'],['loss','gh3','goalLoss']];
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;if(!window.__goalImageJ)return;
-  for(const [k,g,t] of K){try{const b=await withAll(()=>window.__goalImageJ([[g,t]]));if(!b)continue;
+  for(const [k,g,t] of K){try{let tx=null;const b=await withAll(()=>{if(k==='hof'){const bx=document.getElementById('hofBox');tx=window.__hofTxt||null;if(!bx||bx.hidden||!tx)return null}return window.__goalImageJ([[g,t]])});if(!b)continue;
     const b64=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=no;fr.readAsDataURL(b)});
     const tg=(k==='loss'||k==='egg')&&window.__botTags?window.__botTags[k]:undefined;
-    await api('/api/img',{method:'POST',body:Array.isArray(tg)?{k,at,b64,tag:tg}:{k,at,b64}})}catch(e){console.warn('bot image',k,e)}}};
+    await api('/api/img',{method:'POST',body:Array.isArray(tg)?{k,at,b64,tag:tg}:tx?{k,at,b64,txt:tx}:{k,at,b64}})}catch(e){console.warn('bot image',k,e)}}};
 async function areaImage(secs){if(document.fonts&&document.fonts.ready)await document.fonts.ready;if(!window.__goalImage)return null;return withAll(()=>window.__goalImage(secs))}
 window.__areaSummary=areaSummary;
 const ZSECS=[{k:'dt',t:'Doanh thu',secs:[['gh1','goalTbl']]},{k:'ths',t:'Hủy thủy hải sản',secs:[['gh3','goalLoss']]},{k:'egg',t:'Tỷ lệ bán trứng',secs:[['gh4','goalEgg']]}];
@@ -2651,22 +2678,30 @@ $('passForm').onsubmit=async e=>{e.preventDefault();const m=$('passMsg');m.class
 // ---- quản lý tài khoản
 const ROLE_OPTS=[['admin','Quản trị'],['editor','Cập nhật dữ liệu'],['viewer','Chỉ xem']];
 function uMsg(t,ok){const m=$('usersMsg');m.className=ok?'msg-ok':'msg-err';m.textContent=t||''}
-async function loadUsers(){if(!$('nuS').options.length)$('nuS').innerHTML=shopOpts('');$('nuR').onchange=()=>{$('nuSWrap').hidden=$('nuR').value!=='viewer'};$('nuSWrap').hidden=$('nuR').value!=='viewer';const r=await api('/api/users');if(!r.ok){uMsg(r.j.error||'Không tải được danh sách.');return}renderUsers(r.j)}
+async function loadUsers(){if(!$('nuS').dataset.ok){$('nuS').dataset.ok=1;const pk=shopPick('',()=>{});$('nuS').replaceWith(Object.assign(pk,{id:'nuS'}));$('nuS').dataset.ok=1}$('nuR').onchange=()=>{$('nuSWrap').hidden=$('nuR').value!=='viewer'};$('nuSWrap').hidden=$('nuR').value!=='viewer';const r=await api('/api/users');if(!r.ok){uMsg(r.j.error||'Không tải được danh sách.');return}renderUsers(r.j)}
 const allShops=()=>{const d=(window.__DOC||{}).data||{};const sh=d.shops||{};return Object.keys(sh).sort((a,b)=>(sh[a].name||'').localeCompare(sh[b].name||'','vi')).map(s=>[s,sh[s].name||s])};
 const shopOpts=v=>`<option value=""${!v?' selected':''}>— Chưa gán —</option><option value="all"${v==='all'?' selected':''}>Toàn khu vực</option>`+allShops().map(([s,n])=>`<option value="${esc(s)}"${v===s?' selected':''}>${esc(n)} (${esc(s)})</option>`).join('');
+// ô gán siêu thị cho tài khoản Chỉ xem: 'all' hoặc 1–5 siêu thị (lưu dạng "mã,mã")
+const SHOP_MAX=5;const shopNm=s=>{const a=allShops().find(x=>x[0]===s);return a?a[1]:s};
+function shopPick(v,onChange){const box=document.createElement('div');box.className='spick';let cur=v==='all'?['all']:String(v||'').split(',').filter(Boolean);
+  const draw=()=>{const all=cur.includes('all');box.innerHTML=(cur.length?cur.map(s=>`<span class="sp-chip">${s==='all'?'Toàn khu vực':esc(shopNm(s))+' <small>('+esc(s)+')</small>'}<button type="button" data-rm="${esc(s)}" aria-label="Bỏ">×</button></span>`).join(''):'<span class="muted" style="font-size:12.5px">— Chưa gán —</span>')+
+     (all||cur.length>=SHOP_MAX?'':`<select aria-label="Thêm siêu thị"><option value="">+ Thêm siêu thị${cur.length?` (tối đa ${SHOP_MAX})`:''}</option>${cur.length?'':'<option value="all">Toàn khu vực</option>'}${allShops().filter(([s])=>!cur.includes(s)).map(([s,n])=>`<option value="${esc(s)}">${esc(n)} (${esc(s)})</option>`).join('')}</select>`);
+    box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{cur=cur.filter(x=>x!==b.dataset.rm);draw();onChange(val())});
+    const se=box.querySelector('select');if(se)se.onchange=()=>{const x=se.value;if(!x)return;cur=x==='all'?['all']:[...cur,x];draw();onChange(val())}};
+  const val=()=>cur.includes('all')?'all':cur.join(',');box.val=val;box.set=x=>{cur=x==='all'?['all']:String(x||'').split(',').filter(Boolean);draw()};draw();return box}
 const autoShop=u=>{const sh=((window.__DOC||{}).data||{}).shops||{};const k=Object.keys(sh).find(s=>sh[s].ql&&String(sh[s].ql)===u);return k?sh[k].name:''};
 function renderUsers(j){
   const me=window.__ME||{};
   const rows=(j.envAdmin?[`<tr><td class="l"><b>${esc(j.envAdmin.u)}</b></td><td class="l">${esc(j.envAdmin.name)}</td><td class="l">Quản trị chính</td><td class="l muted">Tất cả</td><td class="l muted note" colspan="2">Cài trong Vercel, không sửa ở đây</td></tr>`]:[])
     .concat((j.users||[]).map(u=>`<tr data-u="${esc(u.u)}"><td class="l"><b>${esc(u.u)}</b>${u.disabled?'<span class="tag-off">đã khóa</span>':''}</td><td class="l">${esc(u.name)}</td>
       <td class="l"><select data-act="role" aria-label="Quyền của ${esc(u.u)}">${ROLE_OPTS.map(([v,t])=>`<option value="${v}"${u.role===v?' selected':''}>${t}</option>`).join('')}</select></td>
-      <td class="l">${u.role==='viewer'?`<select data-act="shop" aria-label="Siêu thị của ${esc(u.u)}">${shopOpts(u.shop)}</select>${!u.shop&&autoShop(u.u)?`<br><small class="muted">Tự khớp: ${esc(autoShop(u.u))}</small>`:''}`:'<span class="muted">Tất cả</span>'}</td>
+      <td class="l">${u.role==='viewer'?`<div data-act="shop" data-v="${esc(u.shop||'')}"></div>${!u.shop&&autoShop(u.u)?`<br><small class="muted">Tự khớp: ${esc(autoShop(u.u))}</small>`:''}`:'<span class="muted">Tất cả</span>'}</td>
       <td class="l muted">${u.created?fmtTime(u.created):''}</td>
       <td><div class="acts"><button class="btn" type="button" data-act="reset">Đặt lại mật khẩu</button><button class="btn" type="button" data-act="toggle">${u.disabled?'Mở khóa':'Khóa'}</button>${u.u===me.u?'':'<button class="btn" type="button" data-act="delete">Xóa</button>'}</div></td></tr>`));
   $('usersTbl').innerHTML=`<thead><tr><th class="l">Tên đăng nhập</th><th class="l">Tên hiển thị</th><th class="l">Quyền</th><th class="l">Siêu thị được xem</th><th class="l">Ngày tạo</th><th></th></tr></thead><tbody>${rows.join('')||'<tr><td colspan="6" class="l muted">Chưa có tài khoản nào.</td></tr>'}</tbody>`;
   $('usersTbl').querySelectorAll('tr[data-u]').forEach(tr=>{const u=tr.dataset.u;
     tr.querySelector('[data-act="role"]').onchange=e=>act({action:'update',u,role:e.target.value},'Đã đổi quyền.');
-    const sh=tr.querySelector('[data-act="shop"]');if(sh)sh.onchange=e=>act({action:'update',u,shop:e.target.value},'Đã gán siêu thị.');
+    const sh=tr.querySelector('[data-act="shop"]');if(sh)sh.appendChild(shopPick(sh.dataset.v,v=>act({action:'update',u,shop:v},v.includes(',')?'Đã gán '+v.split(',').length+' siêu thị.':'Đã gán siêu thị.')));
     tr.querySelector('[data-act="reset"]').onclick=()=>{const p=prompt(`Mật khẩu mới cho ${u} (ít nhất 6 ký tự):`);if(p)act({action:'reset',u,password:p},'Đã đặt lại mật khẩu. Gửi mật khẩu mới cho người dùng.')};
     tr.querySelector('[data-act="toggle"]').onclick=e=>act({action:'update',u,disabled:e.target.textContent==='Khóa'},'Đã cập nhật.');
     const d=tr.querySelector('[data-act="delete"]');if(d)d.onclick=()=>{if(confirm(`Xóa tài khoản ${u}?`))act({action:'delete',u},'Đã xóa.')};
@@ -2674,8 +2709,8 @@ function renderUsers(j){
 }
 async function act(body,okMsg){const r=await api('/api/users',{method:'POST',body});if(r.ok){uMsg(okMsg,true);loadUsers()}else{uMsg(r.j.error||'Không thực hiện được.');loadUsers()}}
 $('addUser').onsubmit=async e=>{e.preventDefault();
-  const r=await api('/api/users',{method:'POST',body:{action:'create',u:$('nuU').value,name:$('nuN').value,role:$('nuR').value,password:$('nuP').value,shop:$('nuR').value==='viewer'?$('nuS').value:''}});
-  if(r.ok){uMsg(`Đã thêm ${$('nuU').value.trim().toLowerCase()}. Gửi tên đăng nhập và mật khẩu cho người dùng.`,true);e.target.reset();loadUsers()}else uMsg(r.j.error||'Không thêm được.')};
+  const r=await api('/api/users',{method:'POST',body:{action:'create',u:$('nuU').value,name:$('nuN').value,role:$('nuR').value,password:$('nuP').value,shop:$('nuR').value==='viewer'&&$('nuS').val?$('nuS').val():''}});
+  if(r.ok){uMsg(`Đã thêm ${$('nuU').value.trim().toLowerCase()}. Gửi tên đăng nhập và mật khẩu cho người dùng.`,true);e.target.reset();if($('nuS').set)$('nuS').set('');loadUsers()}else uMsg(r.j.error||'Không thêm được.')};
 
 // ---- chưa có dữ liệu: quản trị nạp file dữ liệu ban đầu
 function showEmpty(me){

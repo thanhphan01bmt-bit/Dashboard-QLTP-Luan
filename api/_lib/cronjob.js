@@ -72,7 +72,9 @@ export default {
       if (mode === 'preview') return json({ job, label: JOBS[job], at: vnNow().date.toISOString(), area: msgs.area, shops: msgs.shops, names });
 
       const payloadFor = (scope) => {
-        const m = scope === 'all' ? msgs.area : msgs.shops[scope];
+        let m = scope === 'all' ? msgs.area : msgs.shops[scope];
+        // tài khoản xem nhiều siêu thị: gộp tin của từng siêu thị
+        if (scope && scope !== 'all' && scope.includes(',')) { const L = scope.split(',').map((x) => msgs.shops[x]).filter(Boolean); m = L.length ? { title: L.length > 1 ? `${L[0].title} (+${L.length - 1} siêu thị)` : L[0].title, body: L.map((x) => x.body).join('\n').slice(0, 600) } : null; }
         return m ? { title: m.title, body: m.body, url: '/', tag: 'kv-auto-' + job } : null;
       };
       const origin = url.origin;
