@@ -241,8 +241,15 @@ tr.muted-row td{color:var(--muted)}
 .lvp.l0{background:var(--bad-bg);color:var(--bad)}.lvp.l1{background:var(--warn-bg);color:#9a6400}.lvp.l2,.lvp.l3,.lvp.l4{background:var(--good-bg);color:var(--good)}
 .wrap:not(.v-year) #yearSec{display:none}
 .wrap:not(.v-goal) #goalSec{display:none}
-.wrap.v-goal>section:not(#goalSec):not(#thsSec),.wrap.v-goal>.two{display:none!important}
-.wrap:not(.v-goal) #thsSec{display:none!important}
+.wrap.v-goal>section:not(#goalSec):not(#thsSec):not(#pcSec),.wrap.v-goal>.two{display:none!important}
+.wrap:not(.v-goal) #thsSec,.wrap:not(.v-goal) #pcSec{display:none!important}
+.pc-c{border:1px solid var(--grid);border-radius:12px;padding:12px 14px;margin:10px 0 0}.pc-c h3{margin:0;font-size:15px}.pc-m{font-size:12.5px;color:var(--ink2);margin:4px 0 8px;line-height:1.55}
+.pc-st{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}.pc-st.on{background:rgba(34,160,90,.15);color:var(--good)}.pc-st.end{background:rgba(127,127,127,.15);color:var(--ink2)}.pc-st.soon{background:rgba(230,150,30,.18);color:#b46b00}
+.pc-act{float:right;display:flex;gap:6px}.pc-act button,#pcNew{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:8px;border:1px solid var(--grid);background:var(--card,transparent);color:inherit;cursor:pointer}
+#pcForm{border:1px dashed var(--accent);border-radius:12px;padding:12px 14px;margin:10px 0 0;display:grid;gap:8px;font-size:13.5px}#pcForm label{display:grid;gap:3px}#pcForm input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--grid);background:transparent;color:inherit}
+#pcForm .row{display:flex;gap:10px;flex-wrap:wrap}#pcForm .row>label{flex:1 1 140px}.pc-chips{display:flex;flex-wrap:wrap;gap:6px}.pc-chips span{background:rgba(127,127,127,.12);border-radius:99px;padding:2px 8px;font-size:12.5px}.pc-chips button{border:0;background:none;color:var(--bad);cursor:pointer;font-weight:700;padding:0 0 0 4px}
+#pcForm .err{color:var(--bad);font-size:12.5px}#pcForm .btns{display:flex;gap:8px}#pcForm .btns button{font:inherit;padding:6px 14px;border-radius:8px;border:1px solid var(--grid);cursor:pointer;background:transparent;color:inherit}#pcForm .btns button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pc-t td.ok{color:var(--good);font-weight:700}
 #thsTbl td.ok{color:var(--good);font-weight:700}#thsTbl td.no{color:var(--bad);font-weight:700}#thsTbl td.top{color:var(--good);font-weight:800}
 .goal2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:22px}
 @media (max-width:900px){.goal2{grid-template-columns:1fr}}
@@ -642,6 +649,20 @@ body.pv .wrap{padding-bottom:120px}
       <div><h3 class="gh" id="gh3">5. Hủy Thủy hải sản</h3><div class="tbl-wrap"><table id="goalLoss"></table></div></div>
     </div>
     <p id="goalFoot" hidden></p>
+  </section>
+
+  <section class="card" id="pcSec" hidden>
+    <div class="sec-title"><h2>Thi đua sản phẩm <small class="muted">bán / nhập trong thời gian thi đua</small></h2><button type="button" id="pcNew" hidden>+ Tạo chương trình</button></div>
+    <form id="pcForm" hidden autocomplete="off">
+      <label>Tên chương trình<input id="pcNm" maxlength="80" placeholder="VD: Thi đua bán Cá basa phi lê"></label>
+      <label>Sản phẩm (gõ mã hoặc tên rồi chọn, chọn được nhiều SP)<input id="pcQ" list="pcList" placeholder="Gõ mã hoặc tên sản phẩm Fresh"><datalist id="pcList"></datalist></label>
+      <div class="pc-chips" id="pcChips"></div>
+      <div class="row"><label>Từ ngày<input type="date" id="pcD1"></label><label>Đến ngày<input type="date" id="pcD2"></label><label>Mục tiêu bán / nhập (%)<input type="number" id="pcTg" min="1" max="200" step="0.1" value="95"></label></div>
+      <label>Giải thưởng / ghi chú (không bắt buộc)<input id="pcPz" maxlength="200" placeholder="VD: Top 3 siêu thị đạt mục tiêu thưởng 500.000đ"></label>
+      <div class="err" id="pcErr"></div>
+      <div class="btns"><button type="submit" class="pri" id="pcOk">Lưu chương trình</button><button type="button" id="pcCancel">Hủy</button></div>
+    </form>
+    <div id="pcBody"></div>
   </section>
 
   <section class="card" id="thsSec" hidden>
@@ -1279,6 +1300,7 @@ function render(){
      if(cap)b+=`<caption style="caption-side:bottom;text-align:left;font-size:12px;padding-top:6px;white-space:normal" class="muted">${cap}</caption>`;
      be.innerHTML=b}}
    try{renderThs()}catch(e){console.error(e)}
+   try{window.__PC_SCOPE=scope;renderPcs()}catch(e){console.error(e)}
    ['goalFresh','goalEgg','goalBill'].forEach(id=>document.getElementById(id).querySelectorAll('tr[data-s]').forEach(tr=>{const go=()=>setShop(tr.dataset.s);tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}}));
    // Việc cần làm hôm nay: siêu thị hụt doanh thu cần/ngày, hủy thủy hải sản cao, bán trứng thấp (hiển thị sau khung thi đua)
    {const fdL=fullDay?d9:d9-1;const tA=[],tB=[],tC=[];
@@ -1855,12 +1877,13 @@ async function readFile(f){
     return{kind:'contest',list,label:'Thi đua ngành hàng',desc:list.map(c=>c.name).join(' · ')+(szInfo.length?' · '+szInfo.join(', '):'')}}
   if(ix('SL hủy tồn')>=0){
     const [cD,cS,cC,cN,cH,cM]=need('Ngày','Mã siêu thị','Ngành hàng - Phân tích','SL thực nhập','SL hủy tồn','SL mất mát kiểm kê');
-    const cP=ix('Mã sản phẩm'),cPN=ix('Tên sản phẩm'),cX=ix('SL thực xuất'),cTg=cX>=0?ix('SL tặng'):-1;const A0=()=>cX>=0?(cTg>=0?[0,0,0,0,0]:[0,0,0,0]):[0,0,0];
+    const cP=ix('Mã sản phẩm'),cPN=ix('Tên sản phẩm'),cX=ix('SL thực xuất'),cTg=cX>=0?ix('SL tặng'):-1;const PCS=cP>=0&&cX>=0?pcCodes():new Set(),pcd={};const A0=()=>cX>=0?(cTg>=0?[0,0,0,0,0]:[0,0,0,0]):[0,0,0];
     let rowsL={},prA={},prod={},dl={},pdA={},dr={};let days=0,y=0,m=0,n=0,mn=99;
     rows.forEach(r=>{const d=toYMD(r[cD]);if(!d)return;const code=nz(r[cS]).split(' - ')[0].trim();if(!code)return;const cat=nz(r[cC]);
-      const k=d.y*100+d.m;if(k>y*100+m){y=d.y;m=d.m;days=0;mn=99;rowsL={};prA={};prod={};dl={};pdA={};dr={};n=0}if(k<y*100+m)return;if(d.d>days)days=d.d;if(d.d<mn)mn=d.d;
+      const k=d.y*100+d.m;if(k>y*100+m){y=d.y;m=d.m;days=0;mn=99;rowsL={};prA={};prod={};dl={};pdA={};dr={};n=0;for(const z in pcd)delete pcd[z]}if(k<y*100+m)return;if(d.d>days)days=d.d;if(d.d<mn)mn=d.d;
       const vn=numU(r[cN]),vh=numU(r[cH]),vm=numU(r[cM]),vx=cX>=0?numU(r[cX]):0,vt=cTg>=0?numU(r[cTg]):0;
       const o=rowsL[code]||(rowsL[code]={});const a=o[cat]||(o[cat]=A0());a[0]+=vn;a[1]+=vh;a[2]+=vm;if(cX>=0)a[3]+=vx;if(cTg>=0)a[4]+=vt;n++;{const r0=(dr[d.d]||(dr[d.d]={}));const ro=r0[code]||(r0[code]={});const ra=ro[cat]||(ro[cat]=A0());ra[0]+=vn;ra[1]+=vh;ra[2]+=vm;if(cX>=0)ra[3]+=vx;if(cTg>=0)ra[4]+=vt}const ds=dl[code]||(dl[code]={});const dd=ds[d.d]||(ds[d.d]={});const dc=dd[cat]||(dd[cat]=cX>=0?[0,0,0]:[0,0]);dc[0]+=vn;dc[1]+=vh+vm;if(cX>=0)dc[2]+=vx;
+      if(PCS.size){const pc=nz(r[cP]);if(PCS.has(pc)){const a0=pcd[d.d]||(pcd[d.d]={}),a1=a0[code]||(a0[code]={}),a2=a1[pc]||(a1[pc]=[0,0]);a2[0]+=vn;a2[1]+=vx+vt}}
       if(cP>=0){const pc=nz(r[cP]);if(pc){if(!prod[pc])prod[pc]=[cPN>=0?nz(r[cPN]):pc,cat];const sp=prA[code]||(prA[code]={});const b=sp[pc]||(sp[pc]=[0,0]);b[0]+=vn;b[1]+=vh+vm;const pd=(pdA[code]||(pdA[code]={}));const pdd=pd[d.d]||(pd[d.d]={});const q=pdd[pc]||(pdd[pc]=[0,0]);q[0]+=vn;q[1]+=vh+vm}}});
     if(!n)throw new Error('Không đọc được ngày trong cột "Ngày".');
     const r3=v=>Math.round(v*1000)/1000;
@@ -1871,6 +1894,7 @@ async function readFile(f){
     const isTHS=pc=>/^th[uủ]y h[aả]i s[aả]n/i.test(String((prod[pc]||[])[1]||'').normalize('NFC'));
     const prd={day:days,s:{}};for(const s in pdA){const o=pdA[s][days];if(!o)continue;const all=Object.entries(o).filter(([p,b])=>b[1]>0).sort((a,b)=>b[1][1]-a[1][1]);const top=all.slice(0,40);all.filter(([p])=>isTHS(p)).slice(0,5).forEach(e=>{if(!top.includes(e))top.push(e)});prd.s[s]=top.map(([p,b])=>[p,r3(b[0]),r3(b[1])])}
     const LO=cP>=0?{y,m,days,rows:rowsL,prod,pr,prd,daily:dl}:{y,m,days,rows:rowsL,daily:dl};if(cX>=0)LO.hasX=true;if(cTg>=0)LO.hasT=true;if(mn>1)LO.min=mn;
+    if(PCS.size){for(const d in pcd)for(const sh in pcd[d])for(const q in pcd[d][sh])pcd[d][sh][q]=pcd[d][sh][q].map(v=>Math.round(v*1000)/1000);LO.pcd=pcd;LO.pcdK=[...PCS]}
     // sản lượng bán (SL thực xuất) theo sản phẩm, theo ngày: chỉ giữ SP có "C.P" / "heo" trong tên (thi đua theo sản phẩm, vd Thịt heo nóng: SP heo C.P)
     if(cP>=0&&cX>=0){const cpd={},cpn={};const CPN=t=>/(^|[^a-z0-9])c\s*\.?\s*p([^a-z0-9]|$)|heo|tr[uứ]ng/i.test(String(t).normalize('NFC'));
       rows.forEach(r=>{const d=toYMD(r[cD]);if(!d||d.y!==y||d.m!==m)return;const code=nz(r[cS]).split(' - ')[0].trim(),pc=nz(r[cP]);if(!code||!pc)return;const nm=cPN>=0?nz(r[cPN]):pc;if(!CPN(nm))return;const vx=numU(r[cX]);if(!vx)return;
@@ -1939,6 +1963,64 @@ const lossTE=L=>{const s={};const nk=t=>String(t||'').normalize('NFD').replace(/
   return{t:!!(L&&L.hasT),s}};
 const lossQ=L=>{const q={};for(const s in (L&&L.rows)||{}){const o={};for(const c in L.rows[s]){const v=L.rows[s][c][3];if(v)o[c]=Math.round(v*1000)/1000}if(Object.keys(o).length)q[s]=o}return q};
 let EXTRA_LQ={};
+// ===== thi đua sản phẩm (Fresh): quản trị tạo chương trình bất kỳ; chấm theo SL bán (thực xuất + tặng) / SL thực nhập trong thời gian thi đua =====
+// D.pcs=[{id,nm,codes:[mã SP],y,m,d1,d2,tg:tỷ lệ mục tiêu,pz:giải thưởng,at,by}] · số theo ngày: D.loss.pcd[ngày][siêu thị][mã SP]=[nhập,bán], D.loss.pcdK = các SP có số từ ngày 1
+function pcActive(B){const cu=(B&&B.cur)||{};return((B&&B.pcs)||[]).filter(c=>c&&c.y===cu.y&&c.m===cu.m)}
+function pcCodes(){const B=(typeof PREVIEW_D!=='undefined'&&PREVIEW_D)||(typeof BASE_D!=='undefined'?BASE_D:null)||window.__THS_D;const S=new Set();pcActive(B).forEach(c=>(c.codes||[]).forEach(q=>S.add(String(q))));return S}
+function pcMissing(B){const L=B&&B.loss,K=new Set((L&&L.pcdK)||[]);const miss=[];pcActive(B).forEach(c=>(c.codes||[]).forEach(q=>{if(!K.has(String(q)))miss.push(q)}));return miss}
+window.__renderPcs=()=>renderPcs();
+function renderPcs(){const sec=document.getElementById('pcSec');if(!sec)return;const D=window.__THS_D;if(!D||!D.cur){sec.hidden=true;return}
+  const me=window.__ME||{},isAdm=me.role==='admin'&&!(typeof ARCH!=='undefined'&&ARCH);
+  const list=pcActive(D).slice().sort((a,b)=>(b.d1-a.d1)||String(b.at).localeCompare(String(a.at)));
+  sec.hidden=!list.length&&!isAdm;if(sec.hidden)return;
+  const M=D.cur.m,Y=D.cur.y,dim=D.cur.dim,esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const L=D.loss&&D.loss.y===Y&&D.loss.m===M?D.loss:null,prod=(L&&L.prod)||{},K=new Set((L&&L.pcdK)||[]);
+  const nf0=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1}),pc=v=>v==null?'—':new Intl.NumberFormat('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1}).format(v*100)+'%';
+  const SN=s=>{const o=(D.shops||{})[s];return o&&o.name||s};
+  const scope=(window.__PC_SCOPE&&window.__PC_SCOPE.length?window.__PC_SCOPE:Object.keys(D.shops||{}));
+  // ngày hôm nay (giờ VN) để biết chương trình đang diễn ra / kết thúc
+  const vn=new Date(Date.now()+7*3600e3),today=vn.getUTCFullYear()===Y&&vn.getUTCMonth()+1===M?vn.getUTCDate():(vn.getUTCFullYear()*100+vn.getUTCMonth()+1>Y*100+M?dim+1:0);
+  const nb=document.getElementById('pcNew');nb.hidden=!isAdm;
+  let h='';
+  list.forEach(c=>{const last=Math.min(c.d2,(L&&L.days)||0),miss=(c.codes||[]).filter(q=>!K.has(String(q)));
+    const st=today<c.d1?['soon','Sắp diễn ra']:today>c.d2?['end','Đã kết thúc']:['on','Đang diễn ra'];
+    const R=scope.map(s=>{let n=0,x=0;for(let d=c.d1;d<=last;d++){const o=L&&L.pcd&&L.pcd[d]&&L.pcd[d][s];if(o)(c.codes||[]).forEach(q=>{const v=o[q];if(v){n+=v[0];x+=v[1]}})}return{s,n,x,r:n>0?x/n:null}});
+    R.sort((a,b)=>(b.r??-1)-(a.r??-1)||b.x-a.x);
+    const nOk=R.filter(r=>r.r!=null&&r.r>=c.tg).length;let N=0,X=0,rk=0;
+    let t=`<div class="tbl-wrap"><table class="pc-t"><thead><tr><th>#</th><th class="l">Siêu thị</th><th>SL nhập</th><th>SL bán</th><th>Bán / nhập</th><th>Mục tiêu ${pc(c.tg)}</th></tr></thead><tbody>`;
+    R.forEach(r=>{N+=r.n;X+=r.x;const ok=r.r!=null&&r.r>=c.tg;if(r.r!=null)rk++;t+=`<tr><td>${r.r!=null?rk:''}</td><td class="l">${esc(SN(r.s))}</td><td>${r.n?nf0.format(r.n):'—'}</td><td>${r.n||r.x?nf0.format(r.x):'—'}</td><td><b>${pc(r.r)}</b></td><td class="${ok?'ok':r.r!=null?'neg':'muted'}">${r.r==null?'—':ok?'✅ Đạt':'Còn '+pc(c.tg-r.r)}</td></tr>`});
+    t+=`</tbody>${R.length>1?`<tfoot><tr><th></th><th class="l">Toàn khu vực</th><th>${nf0.format(N)}</th><th>${nf0.format(X)}</th><th>${pc(N>0?X/N:null)}</th><th>${nOk}/${R.filter(r=>r.r!=null).length} ST đạt</th></tr></tfoot>`:''}</table></div>`;
+    const sp=(c.codes||[]).map(q=>esc(q+' '+((prod[q]||[])[0]||''))).join(', ');
+    h+=`<div class="pc-c" data-id="${esc(c.id)}">${isAdm?`<div class="pc-act"><button type="button" data-ed="${esc(c.id)}">Sửa</button><button type="button" data-del="${esc(c.id)}">Xóa</button></div>`:''}
+      <h3>${esc(c.nm)}<span class="pc-st ${st[0]}">${st[1]}</span></h3>
+      <div class="pc-m">Sản phẩm: ${sp}<br>Thời gian: ${c.d1}/${M} – ${c.d2}/${M}/${Y}${last>=c.d1?` · số đến ngày ${last}/${M}`:''} · Mục tiêu bán / nhập từ ${pc(c.tg)}${c.pz?`<br>🎁 ${esc(c.pz)}`:''}</div>
+      ${miss.length?`<div class="pc-m" style="color:var(--bad)">Chưa có số theo ngày của ${miss.length} SP từ đầu tháng: bấm Lấy số POS (dashboard tự lấy lại nhập xuất từ ngày 1) hoặc tải file nhập xuất Fresh từ ngày 1.</div>`:''}
+      ${last>=c.d1?t:`<div class="pc-m">Chưa đến ngày thi đua hoặc chưa có số.</div>`}</div>`});
+  if(!list.length)h=`<p class="lhint" style="margin:8px 0 0">Chưa có chương trình thi đua sản phẩm tháng ${M}. Bấm "+ Tạo chương trình" để tạo.</p>`;
+  const body=document.getElementById('pcBody');body.innerHTML=h;
+  // ---- quản trị: tạo / sửa / xóa ----
+  if(!isAdm)return;
+  const F=document.getElementById('pcForm'),$f=id=>document.getElementById(id);
+  const dl=$f('pcList');if(dl.dataset.n!==String(Object.keys(prod).length)){dl.dataset.n=Object.keys(prod).length;dl.innerHTML=Object.entries(prod).sort((a,b)=>String(a[1][0]).localeCompare(String(b[1][0]),'vi')).map(([q,v])=>`<option value="${esc(q)} · ${esc(v[0])}">`).join('')}
+  const ymd=d=>`${Y}-${String(M).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  const chips=()=>{const a=JSON.parse(F.dataset.codes||'[]');$f('pcChips').innerHTML=a.map(q=>`<span>${esc(q)} ${esc((prod[q]||[])[0]||'')}<button type="button" data-rm="${esc(q)}" title="Bỏ">×</button></span>`).join('');
+    $f('pcChips').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{F.dataset.codes=JSON.stringify(a.filter(x=>x!==b.dataset.rm));chips()})};
+  const open=c=>{F.hidden=false;F.dataset.id=c?c.id:'';F.dataset.codes=JSON.stringify(c?c.codes:[]);$f('pcNm').value=c?c.nm:'';$f('pcTg').value=c?Math.round(c.tg*1000)/10:95;$f('pcPz').value=c?c.pz||'':'';
+    const d0=Math.min(Math.max(today,1),dim);$f('pcD1').value=ymd(c?c.d1:d0);$f('pcD2').value=ymd(c?c.d2:dim);[$f('pcD1'),$f('pcD2')].forEach(i=>{i.min=ymd(1);i.max=ymd(dim)});$f('pcErr').textContent='';$f('pcQ').value='';chips();F.scrollIntoView({block:'nearest'});$f('pcNm').focus()};
+  if(!F.dataset.bound){F.dataset.bound=1;
+    nb.onclick=()=>open(null);$f('pcCancel').onclick=()=>{F.hidden=true};
+    $f('pcQ').addEventListener('change',()=>{const v=$f('pcQ').value.trim();const D2=window.__THS_D,P=(D2&&D2.loss&&D2.loss.prod)||{};let q=v.split(' · ')[0].trim();
+      if(!P[q]){const k=v.toLowerCase();const hit=Object.keys(P).filter(x=>String(P[x][0]).toLowerCase().includes(k));if(hit.length===1)q=hit[0];else{$f('pcErr').textContent=hit.length?`Có ${hit.length} SP khớp, chọn 1 SP trong danh sách gợi ý.`:'Không tìm thấy SP trong số nhập xuất tháng này.';return}}
+      const a=JSON.parse(F.dataset.codes||'[]');if(!a.includes(q))a.push(q);F.dataset.codes=JSON.stringify(a);$f('pcQ').value='';$f('pcErr').textContent='';chips()});
+    F.addEventListener('submit',e=>{e.preventDefault();const D2=window.__THS_D;const codes=JSON.parse(F.dataset.codes||'[]'),nm=$f('pcNm').value.trim(),tg=(+$f('pcTg').value||0)/100;
+      const dd=v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m&&+m[1]===D2.cur.y&&+m[2]===D2.cur.m?+m[3]:null};const d1=dd($f('pcD1').value),d2=dd($f('pcD2').value);
+      const err=!nm?'Nhập tên chương trình.':!codes.length?'Chọn ít nhất 1 sản phẩm.':!d1||!d2?`Chọn ngày trong tháng ${D2.cur.m}/${D2.cur.y}.`:d1>d2?'Từ ngày phải trước Đến ngày.':!(tg>0)?'Nhập mục tiêu bán / nhập.':'';
+      if(err){$f('pcErr').textContent=err;return}
+      const id=F.dataset.id||('pc'+Date.now().toString(36));const old=((PREVIEW_D||BASE_D).pcs||[]).find(c=>c.id===id);
+      const c={id,nm,codes,y:D2.cur.y,m:D2.cur.m,d1,d2,tg,pz:$f('pcPz').value.trim(),at:old?old.at:new Date().toISOString(),by:(window.__ME||{}).name||''};
+      const arr=((PREVIEW_D||BASE_D).pcs||[]).filter(x=>x.id!==id);arr.push(c);F.hidden=true;window.__setPcs(arr,old?'Đã sửa chương trình thi đua sản phẩm.':'Đã tạo chương trình thi đua sản phẩm.')})}
+  body.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>open(((PREVIEW_D||BASE_D).pcs||[]).find(c=>c.id===b.dataset.ed)));
+  body.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.sure){window.__setPcs(((PREVIEW_D||BASE_D).pcs||[]).filter(c=>c.id!==b.dataset.del),'Đã xóa chương trình thi đua sản phẩm.')}else{b.dataset.sure=1;b.textContent='Bấm lần nữa để xóa';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Xóa'}},4000)}})}
 // ===== thi đua ngành Thủy hải sản & Trứng tháng 12/2026 (tổng khu vực, chỉ Quản trị chính xem) =====
 // khu vực thuộc Nhóm 2; tỷ lệ bán T11 (Thủy hải sản + Trứng) cố định theo số chương trình: 95,70%
 const THS_CT={y:2026,m:12,py:2026,pm:11,grp:2,r11:0.957};
@@ -1982,6 +2064,7 @@ function renderThs(){const sec=document.getElementById('thsSec');if(!sec)return;
   sub.textContent=`· số đến ngày ${Math.min(d12||0,(L12&&L12.days)||0)||'—'}/12`;
   note.textContent=(notes.length?notes.join(' '):'')+(notes.length?' ':'')+'Tỷ lệ bán T11 cố định 95,70%. Doanh thu Cá (Hải sản) + Trứng lấy từ file doanh thu ngành hàng; T12 dự kiến = lũy kế / số ngày có số × số ngày trong tháng.'}
 try{renderThs()}catch(e){console.error(e)} // lần vẽ đầu chạy trước khi khai báo ở đây xong
+try{renderPcs()}catch(e){console.error(e)}
 // doanh thu tổng và FRESH của 1 siêu thị trong 1 ngày (từ file ngành hàng): [tổng, fresh|null]
 function fmfr(o,s,d){const t=+(((o&&o.daily)||{})[s]||{})[d]||0;const f=(((o&&o.fday)||{})[s]||{})[d];let fr=null;
   if(f!=null)fr=typeof f==='number'?f:Object.values(f).reduce((a,b)=>a+(+b||0),0);return[t,fr]}
@@ -2050,7 +2133,8 @@ function merge(B,list){
           base={...loss,rows:rows0,daily:daily0,pr:pr0,days:dd-1}}
         const rows=cl(base.rows);for(const sh in n.rows){const o=rows[sh]||(rows[sh]={});for(const c in n.rows[sh]){const a=n.rows[sh][c],b=o[c];o[c]=b?a.map((v,i)=>r3(v+(b[i]||0))):a.slice()}}
         const daily=cl(base.daily);for(const sh in n.daily)Object.assign(daily[sh]||(daily[sh]={}),n.daily[sh]);
-        const nl={...base,rows,daily,days:n.days,last:n.last};delete nl.min;if(hx)nl.hasX=true;else delete nl.hasX;if(base.hasT&&n.hasT)nl.hasT=true;else delete nl.hasT;
+        const nl={...base,rows,daily,days:n.days,last:n.last};delete nl.min;
+        {const pd={};for(const k in base.pcd||{})if(+k<n.min)pd[k]=base.pcd[k];Object.assign(pd,n.pcd||{});const K1=new Set(n.pcdK||[]);nl.pcd=pd;nl.pcdK=(base.pcdK||[]).filter(c=>K1.has(c))}if(hx)nl.hasX=true;else delete nl.hasX;if(base.hasT&&n.hasT)nl.hasT=true;else delete nl.hasT;
         if(base.cpd&&n.cpd){const cp=cl(base.cpd);for(const sh in cp)for(let q=n.min;q<=n.days;q++)delete cp[sh][q];for(const sh in n.cpd)Object.assign(cp[sh]||(cp[sh]={}),n.cpd[sh]);nl.cpd=cp;nl.cpn=Object.assign({},base.cpn,n.cpn)}
         else{delete nl.cpd;delete nl.cpn;if(n.cpd)info.push(`Nhập xuất Fresh ${mm}: số đã lưu chưa có sản lượng bán theo sản phẩm (thi đua SP heo C.P). Tải lại file nhập xuất từ ngày 1 để tính.`)}
         // tab Sản phẩm: trừ số ngày cuối đã lưu (nếu tải lại cùng ngày) rồi cộng số mới
@@ -2104,7 +2188,7 @@ function merge(B,list){
   const pack=o=>{const cd={};for(const k in o.cd||{})if(+k>(o.days||0)-9)cd[k]=o.cd[k];return{daily:o.daily,cat:o.cat,days:o.days,bills:o.bills,billDays:o.billDays,fday:o.fday,catLast:o.catLast,cd}};
   if(loss&&loss.px&&shops){const keep=T=>{const o={};for(const s in T||{})if(shops[s])o[s]=T[s];return o};loss={...loss,px:keep(loss.px)};if(loss.last&&loss.last.px)loss.last={...loss.last,px:keep(loss.last.px)}}
   const hs=snapHS(B.hs,c);
-  const D={shops,freshCats:B.freshCats,hs,cur:{m:c.m,y:c.y,dim:dimOf(c.y,c.m)},prev:{m:pm.m,y:pm.y,dim:dimOf(pm.y,pm.m)},aug:pack(p),sep:pack(c),fresh,freshMonth,loss,ytd,ly,catm,lossm,contests,goalPct:(PREVIEW_D||B).goalPct||0};
+  const D={shops,freshCats:B.freshCats,hs,cur:{m:c.m,y:c.y,dim:dimOf(c.y,c.m)},prev:{m:pm.m,y:pm.y,dim:dimOf(pm.y,pm.m)},aug:pack(p),sep:pack(c),fresh,freshMonth,loss,ytd,ly,catm,lossm,contests,goalPct:(PREVIEW_D||B).goalPct||0,pcs:(PREVIEW_D||B).pcs||null};
   const warn=[...info];
   if(p.days<dimOf(pm.y,pm.m))warn.push(`Doanh thu tháng ${pm.m} mới có đến ngày ${p.days}. Nên tải thêm file ngành hàng tháng ${pm.m} đủ cả tháng để so sánh chính xác.`);
   if(p.billDays<dimOf(pm.y,pm.m))warn.push(`Số bill tháng ${pm.m} mới có đến ngày ${p.billDays}. Nên tải thêm file doanh thu tháng ${pm.m} đủ cả tháng.`);
@@ -2226,7 +2310,7 @@ window.__posInfo=()=>{if(typeof ARCH!=='undefined'&&ARCH)return{ok:false,msg:'Da
   if(!CAN_EDIT)return{ok:false,msg:'Tài khoản dashboard này chỉ được xem. Cần tài khoản Quản trị hoặc Cập nhật dữ liệu.'};
   const B=BASE_D||{},cu=B.cur||{},L=B.loss,same=o=>!!o&&o.y===cu.y&&o.m===cu.m;
   const sd=(B.sep||{}).days||0,wk=sd-7,cdCur=!!sd&&wk>=1&&!((B.sep||{}).cd||{})[wk],cdPrev=!!sd&&wk<1&&!(((B.aug||{}).cd||{})[(B.prev&&B.prev.dim||new Date(cu.y,cu.m-1,0).getDate())+wk]);
-  return{ok:true,savedAt:(window.__META||{}).updatedAt||null,shops:Object.keys(B.shops||{}),cur:{y:cu.y,m:cu.m},cdPrev,sepDays:cdCur?0:sd,billDays:(B.sep||{}).billDays||0,lossDays:same(L)?L.days||0:0,lossPx:!!(same(L)&&L.px)}};
+  return{ok:true,savedAt:(window.__META||{}).updatedAt||null,shops:Object.keys(B.shops||{}),cur:{y:cu.y,m:cu.m},cdPrev,sepDays:cdCur?0:sd,billDays:(B.sep||{}).billDays||0,lossDays:same(L)&&!pcMissing(B).length?L.days||0:0,lossPx:!!(same(L)&&L.px)}};
 window.__posProgress=t=>{const el=$('posSt');if(!el)return;if(panel.hidden)openPanel();el.hidden=false;el.textContent='⏳ '+t};
 window.__posImport=async(files,errs)=>{openPanel();const el=$('posSt');el.hidden=false;const hm=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
   el.textContent='⏳ Đã nhận số liệu từ POS lúc '+hm+', đang đọc…';await handleFiles(files);
@@ -2294,6 +2378,7 @@ applyBtn.addEventListener('click',()=>{if(!merged||!merged.D)return;PREVIEW_D=me
   bar.hidden=false;document.body.classList.add('pv');pvMsg.textContent='Đang lưu…';saveBtn.disabled=false;saveBtn.hidden=false;window.scrollTo({top:0});
   // lưu luôn, không dừng ở bước xem trước (vẽ xong dashboard với số mới rồi mới lưu để bảng xếp hạng / ảnh bot dùng đúng số)
   setTimeout(()=>saveBtn.click(),80)});
+window.__setPcs=(arr,msg)=>{const nd=JSON.parse(JSON.stringify(PREVIEW_D||BASE_D));nd.pcs=arr;PREVIEW_D=nd;rerender(nd);bar.hidden=false;document.body.classList.add('pv');pvMsg.textContent=msg+' Bấm Lưu để mọi người cùng thấy. Sau khi lưu, bấm Lấy số POS (hoặc tải file nhập xuất Fresh từ ngày 1) để có số theo ngày của sản phẩm.';saveBtn.disabled=false;saveBtn.hidden=false};
 window.__setGoal=v=>{const nd=JSON.parse(JSON.stringify(PREVIEW_D||BASE_D));nd.goalPct=v;PREVIEW_D=nd;rerender(nd);bar.hidden=false;document.body.classList.add('pv');pvMsg.textContent='Đã đổi % tăng trưởng. Bấm Lưu để người xem cùng thấy mục tiêu mới.';saveBtn.disabled=false;saveBtn.hidden=false};
 $('pvCancel').addEventListener('click',()=>{PREVIEW_D=null;bar.hidden=true;document.body.classList.remove('pv');rerender(BASE_D)});
 saveBtn.addEventListener('click',async()=>{
