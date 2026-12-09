@@ -49,15 +49,8 @@ async function reply(token, replyToken, msg, tag = false) {
     if (i >= 0) tagged[i] = all(plain[i].text);
     else if (tagged.length < 5) tagged.unshift(all('Mục tiêu ngày · bấm 1 mục bên dưới để xem ảnh'));
   }
-  const send = (messages) => fetch('https://api.line.me/v2/bot/message/reply', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ replyToken, messages }),
-  });
-  let r = await send(tagged || plain);
-  // LINE từ chối tin có tag (400) thì gửi lại tin thường
-  if (!r.ok && tagged && r.status === 400) { console.error('LINE reply @All', await r.text().catch(() => '')); r = await send(plain); }
-  if (!r.ok) console.error('LINE reply', r.status, await r.text().catch(() => ''));
+  // tin có @All không hợp lệ thì gửi tin thường (kiểm tra trước, vì mã trả lời chỉ dùng được 1 lần)
+  return replyRaw(token, replyToken, tagged || plain, tagged ? plain : null);
 }
 
 const REG = 'line/reg.json'; // { mã siêu thị: { u: userId LINE, n: tên LINE, at } }
@@ -118,10 +111,18 @@ async function nagMsgs(k, m, head) {
   }
   return { tagged: tagged.slice(0, 4), plain };
 }
+// Mã trả lời (replyToken) của LINE chỉ dùng được 1 lần, kể cả khi lần gửi đó bị lỗi.
+// Vì vậy kiểm tra tin có tag trước bằng API validate (không tốn mã); tin không hợp lệ thì gửi ngay bản không tag.
 async function replyRaw(token, replyToken, messages, fallback) {
-  const send = (ms) => fetch('https://api.line.me/v2/bot/message/reply', { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ replyToken, messages: ms }) });
-  let r = await send(messages);
-  if (!r.ok && fallback) { console.error('LINE reply tag', r.status, await r.text().catch(() => '')); r = await send(fallback); }
+  const H = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+  let ms = messages;
+  if (fallback) {
+    try {
+      const v = await fetch('https://api.line.me/v2/bot/message/validate/reply', { method: 'POST', headers: H, body: JSON.stringify({ messages }) });
+      if (!v.ok) { console.error('LINE validate tag', v.status, await v.text().catch(() => '')); ms = fallback; }
+    } catch (e) { console.error('LINE validate', e); }
+  }
+  const r = await fetch('https://api.line.me/v2/bot/message/reply', { method: 'POST', headers: H, body: JSON.stringify({ replyToken, messages: ms }) });
   if (!r.ok) console.error('LINE reply', r.status, await r.text().catch(() => ''));
   return r.ok;
 }
@@ -156,9 +157,8 @@ export default {
           let nag = null;
           try { nag = grp && NEED[k] && process.env.LINE_TAG_ALL !== '0' && vnNow().date.getUTCHours() >= NAG_HOUR ? await nagMsgs(k, m, head) : null; } catch (e) { console.error('nag', e); }
           if (nag) {
-            // thử lần lượt: có tag tên → danh sách không tag → chỉ ảnh (luôn có trả lời)
-            const ok = await replyRaw(token, ev.replyToken, [...nag.tagged, img], nag.plain ? [...nag.plain, img] : [{ type: 'text', text: head }, img]);
-            if (!ok) await replyRaw(token, ev.replyToken, [{ type: 'text', text: head }, img]);
+            // có tag tên; tin tag không hợp lệ (vd. người được tag không ở trong nhóm) thì gửi danh sách không tag
+            await replyRaw(token, ev.replyToken, [...nag.tagged, img], nag.plain ? [...nag.plain, img] : [{ type: 'text', text: head }, img]);
             continue;
           }
           await reply(token, ev.replyToken, [head, img], grp && !NEED[k]);
