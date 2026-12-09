@@ -100,8 +100,11 @@ async function nagMsgs(k, m, head) {
   const tags = Array.isArray(m.tag) ? m.tag : null;
   if (!tags) return null; // ảnh lưu trước khi có tính năng: trả lời như cũ
   if (!tags.length) return { tagged: [{ type: 'text', text: `${head}\n${NEED[k][1]}` }], plain: null };
-  const doc = await readJSON('data/current.json');
-  const shops = (doc && doc.data && doc.data.shops) || {}, reg = (await readJSON(REG)) || {};
+  // tên lấy kèm ảnh (m.who); ảnh cũ chưa có thì mới đọc file số liệu
+  let shops = {};
+  if (Array.isArray(m.who) && m.who.length) for (const [s, name, qlName, line] of m.who) shops[s] = { name, qlName, line };
+  else { const doc = await readJSON('data/current.json'); shops = (doc && doc.data && doc.data.shops) || {}; }
+  const reg = (await readJSON(REG)) || {};
   const esc = (t) => String(t).replace(/[{}]/g, (c) => c + c);
   const rows = tags.map((s) => { const i = shops[s] || {}, g = reg[s] || {}; return { s, shop: i.name || s, ql: i.qlName || g.n || '', line: isUid(g.u) ? g.u : isUid(i.line) ? i.line : null }; });
   const plainLines = rows.map((r) => `• ${r.ql ? r.ql + ' – ' : ''}${r.shop}`);
@@ -118,8 +121,9 @@ async function nagMsgs(k, m, head) {
 async function replyRaw(token, replyToken, messages, fallback) {
   const send = (ms) => fetch('https://api.line.me/v2/bot/message/reply', { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ replyToken, messages: ms }) });
   let r = await send(messages);
-  if (!r.ok && fallback && r.status === 400) { console.error('LINE reply tag', await r.text().catch(() => '')); r = await send(fallback); }
+  if (!r.ok && fallback) { console.error('LINE reply tag', r.status, await r.text().catch(() => '')); r = await send(fallback); }
   if (!r.ok) console.error('LINE reply', r.status, await r.text().catch(() => ''));
+  return r.ok;
 }
 
 export default {
@@ -149,8 +153,14 @@ export default {
           const img = { type: 'image', originalContentUrl: u, previewImageUrl: u };
           const head = k === 'hof' && m.txt ? `${m.txt}\n(số liệu lưu lúc ${fmtVN(m.at)})` : `${IMG_KEYS[k]} · toàn khu vực · số liệu lưu lúc ${fmtVN(m.at)}`;
           // Hủy thủy hải sản / Bán trứng trong nhóm: từ 21h tag quản lý cần nhắc; trước 21h trả ảnh, không tag ai
-          const nag = grp && NEED[k] && process.env.LINE_TAG_ALL !== '0' && vnNow().date.getUTCHours() >= NAG_HOUR ? await nagMsgs(k, m, head) : null;
-          if (nag) { await replyRaw(token, ev.replyToken, [...nag.tagged, img], nag.plain && [...nag.plain, img]); continue; }
+          let nag = null;
+          try { nag = grp && NEED[k] && process.env.LINE_TAG_ALL !== '0' && vnNow().date.getUTCHours() >= NAG_HOUR ? await nagMsgs(k, m, head) : null; } catch (e) { console.error('nag', e); }
+          if (nag) {
+            // thử lần lượt: có tag tên → danh sách không tag → chỉ ảnh (luôn có trả lời)
+            const ok = await replyRaw(token, ev.replyToken, [...nag.tagged, img], nag.plain ? [...nag.plain, img] : [{ type: 'text', text: head }, img]);
+            if (!ok) await replyRaw(token, ev.replyToken, [{ type: 'text', text: head }, img]);
+            continue;
+          }
           await reply(token, ev.replyToken, [head, img], grp && !NEED[k]);
           continue;
         }

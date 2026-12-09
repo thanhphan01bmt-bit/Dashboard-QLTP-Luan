@@ -2608,7 +2608,8 @@ window.__botImages=async at=>{const K=[['dt','gh1','goalTbl'],['hof','gh0','goal
   for(const [k,g,t] of K){try{let tx=null;const b=await withAll(()=>{if(k==='hof'){const bx=document.getElementById('hofBox');tx=window.__hofTxt||null;if(!bx||bx.hidden||!tx)return null}return window.__goalImageJ([[g,t]])});if(!b)continue;
     const b64=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=no;fr.readAsDataURL(b)});
     const tg=(k==='loss'||k==='egg')&&window.__botTags?window.__botTags[k]:undefined;
-    await api('/api/img',{method:'POST',body:Array.isArray(tg)?{k,at,b64,tag:tg}:tx?{k,at,b64,txt:tx}:{k,at,b64}})}catch(e){console.warn('bot image',k,e)}}};
+    const who=Array.isArray(tg)?tg.map(s=>{const o=(window.__THS_D&&window.__THS_D.shops||{})[s]||{};return[s,o.name||s,o.qlName||'',o.line||'']}):null;
+    await api('/api/img',{method:'POST',body:Array.isArray(tg)?{k,at,b64,tag:tg,who}:tx?{k,at,b64,txt:tx}:{k,at,b64}})}catch(e){console.warn('bot image',k,e)}}};
 async function areaImage(secs){if(document.fonts&&document.fonts.ready)await document.fonts.ready;if(!window.__goalImage)return null;return withAll(()=>window.__goalImage(secs))}
 window.__areaSummary=areaSummary;
 const ZSECS=[{k:'dt',t:'Doanh thu',secs:[['gh1','goalTbl']]},{k:'ths',t:'Hủy thủy hải sản',secs:[['gh3','goalLoss']]},{k:'egg',t:'Tỷ lệ bán trứng',secs:[['gh4','goalEgg']]}];

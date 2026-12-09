@@ -36,6 +36,8 @@ export default {
         m[b.k] = { at: String(b.at), size: buf.length };
         // mục Hủy thủy hải sản / Bán trứng: danh sách siêu thị cần nhắc (bot LINE tag quản lý)
         if (Array.isArray(b.tag)) m[b.k].tag = b.tag.map(String).filter((x) => /^[\w.-]{1,20}$/.test(x)).slice(0, 300);
+        // tên siêu thị / quản lý / LINE kèm danh sách, để bot trả lời nhanh không phải đọc cả file số liệu
+        if (Array.isArray(b.who)) m[b.k].who = b.who.slice(0, 300).map((r) => (Array.isArray(r) ? r.slice(0, 4).map((x) => String(x == null ? '' : x).slice(0, 80)) : null)).filter(Boolean);
         // Bảng vinh danh: câu chúc mừng gửi kèm ảnh
         if (b.k === 'hof') { if (typeof b.txt === 'string' && b.txt.trim()) m.hof.txt = b.txt.slice(0, 1500); }
         await writeJSON(META, m);
