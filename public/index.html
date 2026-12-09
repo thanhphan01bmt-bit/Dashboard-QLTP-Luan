@@ -210,7 +210,7 @@ tr.muted-row td{color:var(--muted)}
 #tabCat,#catSec{display:none!important} /* đã bỏ phần thi đua ngành hàng */
 #tabComp,#compSec{display:none!important} /* đã bỏ bảng thi đua quản lý */
 #goalLoss tr.lxph th{background:var(--soft,rgba(127,127,127,.08));font-size:12.5px;font-weight:600}#goalLoss tr.lxp td{font-size:13px}
-#goalHof td.hc{font-weight:700;white-space:nowrap}#goalHof th:nth-child(2),#goalHof td:nth-child(2){width:30px;text-align:center;padding-left:4px;padding-right:4px}#goalHof td.hc{width:1%}#goalHof td.hs{font-weight:600}#goalHof tr.hg td{border-top:2px solid var(--grid)}
+#goalHof tr.mine td{background:color-mix(in srgb,#f4c542 22%,transparent);font-weight:700}#goalHof td.hc{font-weight:700;white-space:nowrap}#goalHof th:nth-child(2),#goalHof td:nth-child(2){width:30px;text-align:center;padding-left:4px;padding-right:4px}#goalHof td.hc{width:1%}#goalHof td.hs{font-weight:600}#goalHof tr.hg td{border-top:2px solid var(--grid)}
 .spick{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.sp-chip{background:rgba(127,127,127,.12);border-radius:99px;padding:2px 4px 2px 9px;font-size:12.5px;white-space:nowrap}.sp-chip button{border:0;background:none;color:var(--bad);cursor:pointer;font-weight:700;padding:0 4px}.spick select{font:inherit;font-size:12.5px;max-width:220px}
 #goalBill tr.grp th{background:var(--soft,rgba(127,127,127,.08));font-weight:700}#goalBill tr.grp.fm th:first-child{color:var(--fmcg)}#goalBill tr.grp.fr th:first-child{color:var(--fresh)}
 .wrap:not(.v-prod) #prodSec{display:none}
@@ -1161,9 +1161,13 @@ function render(){
      let n=0;const st=ok[lastFull];for(let k=lastFull;k>=1&&ok[k]===st;k--)n++;return{st,n}};
    // ===== Bảng vinh danh (xem toàn khu vực): chuỗi ngày đạt mục tiêu, vượt mục tiêu ngày, tiến bộ 7 ngày, hủy thủy hải sản thấp, bán trứng tốt =====
    {const box=document.getElementById('hofBox'),ht=document.getElementById('goalHof');const SS=SHOPS.filter(s=>(D.shops||{})[s]);
-    if(cur!=='all'||SS.length<2||lastFull<1){box.hidden=true;box.closest('section').hidden=true;if(cur==='all')window.__hofTxt=null}else{
+    const HV=VIEWER&&D.rankSnap&&D.rankSnap.hof&&Array.isArray(D.rankSnap.hof.rows)?D.rankSnap.hof:null;
+    if(VIEWER){box.hidden=!HV||!HV.rows.length;box.closest('section').hidden=box.hidden;
+      if(HV){document.getElementById('gh0').innerHTML=`🏆 Bảng vinh danh toàn khu vực <small>số đến hết ngày ${+HV.d}/${+HV.m}</small>`;
+        ht.innerHTML=`<thead><tr><th class="l">Hạng mục</th><th></th><th class="l">Siêu thị</th><th class="l">Thành tích</th></tr></thead><tbody>${HV.rows.map(r=>`<tr class="${r.i===0?'hg':''}${VSET.has(r.s)?' mine':''}"><td class="hc">${r.i===0?esc(r.c):''}</td><td>${['🥇','🥈','🥉'][r.i]||''}</td><td class="l hs">${esc(r.n)}${VSET.has(r.s)?' <small>(của bạn)</small>':''}</td><td class="l">${esc(r.t)}</td></tr>`).join('')}</tbody>`}}
+    else if(cur!=='all'||SS.length<2||lastFull<1){box.hidden=true;box.closest('section').hidden=true;if(cur==='all')window.__hofTxt=null}else{
      const needAt=(s,k)=>{if(isNewS(s))return NEWG;const G=rev(s).goal;let cum=0;for(let i=1;i<k;i++)cum+=dv(s,i);return Math.max(0,(G-cum)/(DIM9-k+1))};
-     const nm=s=>esc(shopName(s)),rows=[],TX=[];const add=(cat,list,sh)=>{if(list.length)TX.push(`${cat}: ${list.map(x=>shopName(x.s)+(sh?` (${sh(x)})`:'')).join(', ')}`);list.forEach((x,i)=>rows.push(`<tr${i===0?' class="hg"':''}><td class="hc">${i===0?cat:''}</td><td>${['🥇','🥈','🥉'][i]||''}</td><td class="l hs">${nm(x.s)}</td><td class="l">${x.t}</td></tr>`))};
+     const nm=s=>esc(shopName(s)),rows=[],TX=[],HS=[];const add=(cat,list,sh)=>{list.forEach((x,i)=>HS.push({c:cat,i,s:x.s,n:shopName(x.s),t:x.t}));if(list.length)TX.push(`${cat}: ${list.map(x=>shopName(x.s)+(sh?` (${sh(x)})`:'')).join(', ')}`);list.forEach((x,i)=>rows.push(`<tr${i===0?' class="hg"':''}><td class="hc">${i===0?cat:''}</td><td>${['🥇','🥈','🥉'][i]||''}</td><td class="l hs">${nm(x.s)}</td><td class="l">${x.t}</td></tr>`))};
      // 1) chuỗi ngày liền đạt mục tiêu doanh thu ngày (tính đến ngày đã đủ số)
      add('🔥 Chuỗi ngày đạt MT',SS.map(s=>({s,k:streakOf(s)})).filter(x=>x.k&&x.k.st&&x.k.n>=2).sort((a,b)=>b.k.n-a.k.n||dv(b.s,lastFull)-dv(a.s,lastFull)).slice(0,3).map(x=>({s:x.s,t:`${x.k.n} ngày liền đạt mục tiêu doanh thu (đến ${lastFull}/${M})`,z:`${x.k.n} ngày`})),x=>x.z);
      // 2) vượt mục tiêu ngày cao nhất (ngày đã đủ số gần nhất)
@@ -1177,6 +1181,7 @@ function render(){
        const TH=SS.map(s=>({s,...agg(s,/^th[uủ]y h[aả]i s[aả]n/i)})).filter(x=>x.n>0);const avgN=TH.reduce((t,x)=>t+x.n,0)/(TH.length||1);
        add('🐟 Hủy thủy hải sản thấp',TH.filter(x=>x.n>=avgN*0.3&&x.h/x.n<=0.05).sort((a,b)=>a.h/a.n-b.h/b.n).slice(0,3).map(x=>({s:x.s,t:`hủy / nhập lũy kế tháng ${pct(x.h/x.n)}`,z:pct(x.h/x.n)})),x=>x.z);
        if(D.loss.hasX)add('🥚 Bán trứng tốt',SS.map(s=>({s,...agg(s,/^tr[uứ]ng/i)})).filter(x=>x.n>0&&x.x/x.n>=1).sort((a,b)=>b.x/b.n-a.x/a.n).slice(0,3).map(x=>({s:x.s,t:`bán / nhập trứng lũy kế tháng ${pct(x.x/x.n)}`,z:pct(x.x/x.n)})),x=>x.z)}
+     if(!VIEWER)window.__HOF=rows.length?{d:lastFull,m:M,rows:HS}:null;
      window.__hofTxt=rows.length?[`🏆 Bảng vinh danh · số đến hết ngày ${lastFull}/${M}`,'🎉 Chúc mừng các siêu thị:',...TX].join('\n'):null;
      box.hidden=!rows.length;box.closest('section').hidden=box.hidden;document.getElementById('gh0').innerHTML=`🏆 Bảng vinh danh <small>số đến hết ngày ${lastFull}/${M}</small>`;
      ht.innerHTML=`<thead><tr><th class="l">Hạng mục</th><th></th><th class="l">Siêu thị</th><th class="l">Thành tích</th></tr></thead><tbody>${rows.join('')}</tbody>`}}
@@ -2448,7 +2453,7 @@ saveBtn.addEventListener('click',async()=>{
   const post=async body=>{for(let i=1;;i++){try{return await window.__api('/api/data',{method:'POST',body:{...body,saveId}})}
       catch(e){if(i>=3)throw e;pvMsg.textContent=`Mạng chập chờn, đang thử lưu lại (lần ${i+1}/3)…`;await wait(1500*i);
         if(await savedOnServer())return{ok:true,status:200,j:{push:{}}}}}};
-  try{const sm=window.__areaSummary?window.__areaSummary():null;const extra={notice:sm?sm.short:'',rank:window.__RANK||null};
+  try{const sm=window.__areaSummary?window.__areaSummary():null;const extra={notice:sm?sm.short:'',rank:window.__RANK?{...window.__RANK,hof:window.__HOF||null}:window.__HOF?{rk:[],ot:[],hof:window.__HOF}:null};
     let r=await post({data:PREVIEW_D,baseUpdatedAt:(window.__META||{}).updatedAt||null,...extra});
     if(r.status===409){const m=r.j.meta||{};
       if(confirm(`Số liệu vừa được ${m.byName||m.by||'người khác'} lưu lúc ${new Date(m.updatedAt).toLocaleString('vi-VN')}.\nBấm OK để vẫn lưu số liệu của bạn (ghi đè), Cancel để hủy rồi tải lại trang xem số mới.`))r=await post({data:PREVIEW_D,force:true,...extra});
@@ -2794,7 +2799,7 @@ function bootApp(me,doc){
 // số liệu hiện tại chưa có bảng xếp hạng tính sẵn (vd. vừa khôi phục bản sao lưu) thì gửi lên để tài khoản chỉ xem dùng
 async function syncRank(){const me=window.__ME||{},doc=window.__DOC;if(!(me.role==='admin'||me.role==='editor')||!doc||!doc.meta||!window.__RANK)return;
   if(typeof PREVIEW_D!=='undefined'&&PREVIEW_D)return;const at=doc.meta.updatedAt;if(!at||doc.rankAt===at)return;
-  try{const r=await api('/api/data',{method:'POST',body:{action:'rank',at,rank:window.__RANK}});if(r.ok||r.status===409){doc.rankAt=at;cPut('doc',doc)}}catch(e){}}
+  try{const r=await api('/api/data',{method:'POST',body:{action:'rank',at,rank:{...window.__RANK,hof:window.__HOF||null}}});if(r.ok||r.status===409){doc.rankAt=at;cPut('doc',doc)}}catch(e){}}
 // đã mở từ bản lưu trên máy: kiểm tra phiên đăng nhập và số liệu mới ở nền
 let revBusy=false;
 async function revalidate(){if(revBusy)return;revBusy=true;

@@ -8,7 +8,14 @@ import { shopNotice } from './_lib/summary.js';
 import { shopOf, filterShop } from './_lib/scope.js';
 
 const CURRENT = 'data/current.json';
-const RANK = 'data/rank.json'; // bảng xếp hạng quản lý tính sẵn (cho tài khoản chỉ xem)
+const RANK = 'data/rank.json'; // bảng xếp hạng quản lý + bảng vinh danh tính sẵn (cho tài khoản chỉ xem)
+// bảng vinh danh toàn khu vực: chỉ giữ chữ cần hiển thị
+const cleanHof = (h) => {
+  if (!h || typeof h !== 'object' || !Array.isArray(h.rows)) return null;
+  const str = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const rows = h.rows.slice(0, 20).map((r) => ({ c: str(r && r.c, 60), i: Math.max(0, Math.min(2, +(r && r.i) || 0)), s: str(r && r.s, 20), n: str(r && r.n, 80), t: str(r && r.t, 140) }));
+  return rows.length ? { d: +h.d || 0, m: +h.m || 0, rows } : null;
+};
 // Số liệu chốt của từng tháng (lần lưu cuối của tháng đó): months/YYYY-MM.json — để xem lại tháng cũ.
 const MONTH = /^\d{4}-\d{2}$/;
 const monthKey = (d) => d && d.cur ? `${d.cur.y}-${String(d.cur.m).padStart(2, '0')}` : null;
@@ -56,7 +63,7 @@ export default {
             const shop = shopOf(me, doc.data);
             if (!shop) return fail('Tài khoản của bạn không có số liệu trong tháng này.', 403);
             if (shop !== 'all') {
-              const rk = doc.rank && Array.isArray(doc.rank.rk) ? { at: doc.meta && doc.meta.updatedAt, rk: doc.rank.rk, ot: doc.rank.ot || [] } : null;
+              const rk = doc.rank && Array.isArray(doc.rank.rk) ? { at: doc.meta && doc.meta.updatedAt, rk: doc.rank.rk, ot: doc.rank.ot || [], hof: doc.rank.hof || null } : null;
               return json({ meta: doc.meta, archived: am, data: { ...filterShop(doc.data, shop), rankSnap: rk, viewer: { shop } } });
             }
           }
@@ -70,7 +77,7 @@ export default {
           const shop = shopOf(me, cur.data);
           if (!shop) return fail('Tài khoản chưa được gán siêu thị. Liên hệ quản trị để được gán siêu thị trong Quản lý tài khoản.', 403);
           if (shop !== 'all') {
-            const rankSnap = rank && Array.isArray(rank.rk) ? { at: rank.at, rk: rank.rk, ot: rank.ot || [] } : null;
+            const rankSnap = rank && Array.isArray(rank.rk) ? { at: rank.at, rk: rank.rk, ot: rank.ot || [], hof: rank.hof || null } : null;
             return json({ meta: cur.meta, data: { ...filterShop(cur.data, shop), rankSnap, viewer: { shop } } });
           }
         }
@@ -86,7 +93,7 @@ export default {
           if (!body.rank || !Array.isArray(body.rank.rk)) return fail('Dữ liệu không hợp lệ.');
           const mt = await readJSON('data/meta.json');
           if (!mt || mt.updatedAt !== body.at) return fail('Số liệu đã thay đổi, bỏ qua.', 409);
-          await writeJSON(RANK, { at: body.at, rk: body.rank.rk, ot: Array.isArray(body.rank.ot) ? body.rank.ot : [] });
+          await writeJSON(RANK, { at: body.at, rk: body.rank.rk, ot: Array.isArray(body.rank.ot) ? body.rank.ot : [], hof: cleanHof(body.rank.hof) });
           return json({ ok: true });
         }
         const data = body && body.data;
@@ -105,14 +112,14 @@ export default {
         await writeJSON(CURRENT, doc);
         try { await writeJSON('data/meta.json', doc.meta); } catch (e) { console.error('meta failed', e); }
         if (body.rank && Array.isArray(body.rank.rk)) {
-          try { await writeJSON(RANK, { at: doc.meta.updatedAt, rk: body.rank.rk, ot: Array.isArray(body.rank.ot) ? body.rank.ot : [] }); } catch (e) { console.error('rank failed', e); }
+          try { await writeJSON(RANK, { at: doc.meta.updatedAt, rk: body.rank.rk, ot: Array.isArray(body.rank.ot) ? body.rank.ot : [], hof: cleanHof(body.rank.hof) }); } catch (e) { console.error('rank failed', e); }
         }
         // Sao lưu mỗi ngày 1 bản (ghi đè trong ngày), giờ Việt Nam.
         const vn = new Date(now.getTime() + 7 * 3600e3).toISOString().slice(0, 10);
         try { await writeJSON(`backup/${vn}.json`, doc); } catch (e) { console.error('backup failed', e); }
         // chốt số liệu của tháng đang lưu (ghi đè mỗi lần lưu, lần cuối cùng của tháng là kết quả cả tháng)
         const mk = monthKey(data);
-        if (mk) { try { await writeJSON(`months/${mk}.json`, { ...doc, rank: body.rank && Array.isArray(body.rank.rk) ? { rk: body.rank.rk, ot: Array.isArray(body.rank.ot) ? body.rank.ot : [] } : null }); } catch (e) { console.error('month failed', e); } }
+        if (mk) { try { await writeJSON(`months/${mk}.json`, { ...doc, rank: body.rank && Array.isArray(body.rank.rk) ? { rk: body.rank.rk, ot: Array.isArray(body.rank.ot) ? body.rank.ot : [], hof: cleanHof(body.rank.hof) } : null }); } catch (e) { console.error('month failed', e); } }
         // Gửi thông báo đẩy cho các máy đã bật (trừ máy của người vừa lưu), tối đa 8 giây.
         const hm = new Date(now.getTime() + 7 * 3600e3).toISOString().slice(11, 16);
         const timeout = (ms) => new Promise((r) => setTimeout(() => r({ timeout: true }), ms));
