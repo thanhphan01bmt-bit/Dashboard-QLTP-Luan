@@ -89,7 +89,7 @@ function nagStats(data) {
 // Ảnh Hủy thủy hải sản / Bán trứng: chỉ tag quản lý các siêu thị cần nhắc (danh sách lưu kèm ảnh khi lưu số liệu).
 // Tài khoản LINE của quản lý: quản lý tự đăng ký trong nhóm (dt dk), chưa có thì lấy cột LINE trong file Base (nếu có).
 const NEED = { loss: ['⚠️ Hủy thủy hải sản trên 5%:', '✅ Không có siêu thị hủy thủy hải sản trên 5%.'], egg: ['⚠️ Bán trứng 3 ngày liền dưới 100%:', '✅ Không có siêu thị bán trứng 3 ngày liền dưới 100%.'] };
-async function nagMsgs(k, m, head) {
+async function nagMsgs(k, m, head, src = {}, token = '') {
   const tags = Array.isArray(m.tag) ? m.tag : null;
   if (!tags) return null; // ảnh lưu trước khi có tính năng: trả lời như cũ
   if (!tags.length) return { tagged: [{ type: 'text', text: `${head}\n${NEED[k][1]}` }], plain: null };
@@ -100,12 +100,19 @@ async function nagMsgs(k, m, head) {
   const reg = (await readJSON(REG)) || {};
   const esc = (t) => String(t).replace(/[{}]/g, (c) => c + c);
   const rows = tags.map((s) => { const i = shops[s] || {}, g = reg[s] || {}; return { s, shop: i.name || s, ql: i.qlName || g.n || '', line: isUid(g.u) ? g.u : isUid(i.line) ? i.line : null }; });
+  // chỉ tag người đang ở trong nhóm (LINE từ chối cả tin nếu tag người đã rời nhóm); người không có trong nhóm thì ghi tên
+  const gp = src.groupId ? `group/${src.groupId}` : src.roomId ? `room/${src.roomId}` : '';
+  if (gp && token) {
+    const ids = [...new Set(rows.map((r) => r.line).filter(Boolean))], inG = {};
+    await Promise.all(ids.map(async (u) => { try { const r = await fetch(`https://api.line.me/v2/bot/${gp}/member/${u}`, { headers: { Authorization: `Bearer ${token}` } }); inG[u] = r.ok; } catch { inG[u] = true; } }));
+    rows.forEach((r) => { if (r.line && inG[r.line] === false) { r.out = true; r.line = null; } });
+  }
   const plainLines = rows.map((r) => `• ${r.ql ? r.ql + ' – ' : ''}${r.shop}`);
   // tối đa 20 người được tag trong 1 tin: chia nhiều tin nếu cần
   const tagged = [], plain = [{ type: 'text', text: [head, NEED[k][0], ...plainLines].join('\n').slice(0, 4900) }];
   for (let i = 0; i < rows.length; i += 20) {
     const part = rows.slice(i, i + 20), sub = {};
-    const lines = part.map((r, j) => { if (!r.line) return `• ${esc(r.ql ? r.ql + ' – ' : '')}${esc(r.shop)}`; const key = 'q' + j; sub[key] = { type: 'mention', mentionee: { type: 'user', userId: r.line } }; return `• {${key}}${r.ql ? ' (' + esc(r.ql) + ')' : ''} – ${esc(r.shop)}`; });
+    const lines = part.map((r, j) => { if (!r.line) return `• ${esc(r.ql ? r.ql + ' – ' : '')}${esc(r.shop)}${r.out ? ' (chưa ở trong nhóm)' : ''}`; const key = 'q' + j; sub[key] = { type: 'mention', mentionee: { type: 'user', userId: r.line } }; return `• {${key}}${r.ql ? ' (' + esc(r.ql) + ')' : ''} – ${esc(r.shop)}`; });
     const text = (i === 0 ? [esc(head), NEED[k][0]] : []).concat(lines).join('\n').slice(0, 4900);
     tagged.push(Object.keys(sub).length ? { type: 'textV2', text, substitution: sub } : { type: 'text', text: text.replace(/\{\{/g, '{').replace(/\}\}/g, '}') });
   }
@@ -155,7 +162,7 @@ export default {
           const head = k === 'hof' && m.txt ? `${m.txt}\n(số liệu lưu lúc ${fmtVN(m.at)})` : `${IMG_KEYS[k]} · toàn khu vực · số liệu lưu lúc ${fmtVN(m.at)}`;
           // Hủy thủy hải sản / Bán trứng trong nhóm: từ 21h tag quản lý cần nhắc; trước 21h trả ảnh, không tag ai
           let nag = null;
-          try { nag = grp && NEED[k] && process.env.LINE_TAG_ALL !== '0' && vnNow().date.getUTCHours() >= NAG_HOUR ? await nagMsgs(k, m, head) : null; } catch (e) { console.error('nag', e); }
+          try { nag = grp && NEED[k] && process.env.LINE_TAG_ALL !== '0' && vnNow().date.getUTCHours() >= NAG_HOUR ? await nagMsgs(k, m, head, src, token) : null; } catch (e) { console.error('nag', e); }
           if (nag) {
             // có tag tên; tin tag không hợp lệ (vd. người được tag không ở trong nhóm) thì gửi danh sách không tag
             await replyRaw(token, ev.replyToken, [...nag.tagged, img], nag.plain ? [...nag.plain, img] : [{ type: 'text', text: head }, img]);
