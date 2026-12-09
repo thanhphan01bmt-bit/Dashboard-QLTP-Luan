@@ -1176,10 +1176,12 @@ function render(){
      let n=0;const st=ok[lastFull];for(let k=lastFull;k>=1&&ok[k]===st;k--)n++;return{st,n}};
    // ===== Bảng vinh danh (xem toàn khu vực): chuỗi ngày đạt mục tiêu, vượt mục tiêu ngày, tiến bộ 7 ngày, hủy thủy hải sản thấp, bán trứng tốt =====
    {const box=document.getElementById('hofBox'),ht=document.getElementById('goalHof');const SS=SHOPS.filter(s=>(D.shops||{})[s]);
-    const HV=VIEWER&&D.rankSnap&&D.rankSnap.hof&&Array.isArray(D.rankSnap.hof.rows)?D.rankSnap.hof:null;
+    const HV0=VIEWER&&D.rankSnap&&D.rankSnap.hof&&Array.isArray(D.rankSnap.hof.rows)?D.rankSnap.hof:null;
+    // tài khoản chỉ xem: chỉ hiện vinh danh của siêu thị mình (nếu có)
+    const HV=HV0?{...HV0,rows:HV0.rows.filter(r=>VSET.has(r.s))}:null;
     if(VIEWER){box.hidden=!HV||!HV.rows.length;box.closest('section').hidden=box.hidden;
-      if(HV){document.getElementById('gh0').innerHTML=`🏆 Bảng vinh danh toàn khu vực <small>số đến hết ngày ${+HV.d}/${+HV.m}</small>`;
-        ht.innerHTML=`<thead><tr><th class="l">Hạng mục</th><th></th><th class="l">Siêu thị</th><th class="l">Thành tích</th></tr></thead><tbody>${HV.rows.map(r=>(r.i===0?`<tr class="hgr"><td colspan="4">${esc(r.c)}</td></tr>`:'')+`<tr class="${r.i===0?'hg':''}${VSET.has(r.s)?' mine':''}"><td class="hc">${r.i===0?esc(r.c):''}</td><td>${['🥇','🥈','🥉'][r.i]||''}</td><td class="l hs">${esc(r.n)}${VSET.has(r.s)?' <small>(của bạn)</small>':''}</td><td class="l">${esc(r.t)}</td></tr>`).join('')}</tbody>`}}
+      if(HV){document.getElementById('gh0').innerHTML=`🏆 Vinh danh siêu thị của bạn <small>số đến hết ngày ${+HV.d}/${+HV.m}</small>`;
+        ht.innerHTML=`<thead><tr><th class="l">Hạng mục</th><th></th><th class="l">Siêu thị</th><th class="l">Thành tích</th></tr></thead><tbody>${HV.rows.map((r,j)=>{const nw=j===0||HV.rows[j-1].c!==r.c;return(nw?`<tr class="hgr"><td colspan="4">${esc(r.c)}</td></tr>`:'')+`<tr class="${nw?'hg':''}"><td class="hc">${nw?esc(r.c):''}</td><td>${['🥇','🥈','🥉'][r.i]||''}</td><td class="l hs">${esc(r.n)}</td><td class="l">${esc(r.t)}</td></tr>`}).join('')}</tbody>`}}
     else if(cur!=='all'||SS.length<2||lastFull<1){box.hidden=true;box.closest('section').hidden=true;if(cur==='all')window.__hofTxt=null}else{
      const needAt=(s,k)=>{if(isNewS(s))return NEWG;const G=rev(s).goal;let cum=0;for(let i=1;i<k;i++)cum+=dv(s,i);return Math.max(0,(G-cum)/(DIM9-k+1))};
      const nm=s=>esc(shopName(s)),rows=[],TX=[],HS=[];const add=(cat,list,sh)=>{list.forEach((x,i)=>HS.push({c:cat,i,s:x.s,n:shopName(x.s),t:x.t}));if(list.length)TX.push(`${cat}: ${list.map(x=>shopName(x.s)+(sh?` (${sh(x)})`:'')).join(', ')}`);list.forEach((x,i)=>rows.push((i===0?`<tr class="hgr"><td colspan="4">${cat}</td></tr>`:'')+`<tr${i===0?' class="hg"':''}><td class="hc">${i===0?cat:''}</td><td>${['🥇','🥈','🥉'][i]||''}</td><td class="l hs">${nm(x.s)}</td><td class="l">${x.t}</td></tr>`))};

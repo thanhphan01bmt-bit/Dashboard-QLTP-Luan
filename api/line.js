@@ -112,7 +112,7 @@ async function nagMsgs(k, m, head, src = {}, token = '') {
   const tagged = [], plain = [{ type: 'text', text: [head, NEED[k][0], ...plainLines].join('\n').slice(0, 4900) }];
   for (let i = 0; i < rows.length; i += 20) {
     const part = rows.slice(i, i + 20), sub = {};
-    const lines = part.map((r, j) => { if (!r.line) return `• ${esc(r.ql ? r.ql + ' – ' : '')}${esc(r.shop)}${r.out ? ' (chưa ở trong nhóm)' : ''}`; const key = 'q' + j; sub[key] = { type: 'mention', mentionee: { type: 'user', userId: r.line } }; return `• {${key}}${r.ql ? ' (' + esc(r.ql) + ')' : ''} – ${esc(r.shop)}`; });
+    const lines = part.map((r, j) => { if (!r.line) return `• ${esc(r.ql ? r.ql + ' – ' : '')}${esc(r.shop)}${r.out ? ' (chưa ở trong nhóm)' : ''}`; const key = 'q' + j; sub[key] = { type: 'mention', mentionee: { type: 'user', userId: r.line } }; return `• {${key}} – ${esc(r.shop)}`; });
     const text = (i === 0 ? [esc(head), NEED[k][0]] : []).concat(lines).join('\n').slice(0, 4900);
     tagged.push(Object.keys(sub).length ? { type: 'textV2', text, substitution: sub } : { type: 'text', text: text.replace(/\{\{/g, '{').replace(/\}\}/g, '}') });
   }

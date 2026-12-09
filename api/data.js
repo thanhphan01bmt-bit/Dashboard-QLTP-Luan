@@ -10,6 +10,8 @@ import { shopOf, filterShop } from './_lib/scope.js';
 const CURRENT = 'data/current.json';
 const RANK = 'data/rank.json'; // bảng xếp hạng quản lý + bảng vinh danh tính sẵn (cho tài khoản chỉ xem)
 // bảng vinh danh toàn khu vực: chỉ giữ chữ cần hiển thị
+// tài khoản chỉ xem: chỉ giữ dòng vinh danh của (các) siêu thị được gán
+const hofFor = (h, shop) => { if (!h || !Array.isArray(h.rows)) return null; const S = new Set(String(shop || '').split(',')); const rows = h.rows.filter((r) => S.has(r.s)); return rows.length ? { ...h, rows } : null; };
 const cleanHof = (h) => {
   if (!h || typeof h !== 'object' || !Array.isArray(h.rows)) return null;
   const str = (v, n) => String(v == null ? '' : v).slice(0, n);
@@ -63,7 +65,7 @@ export default {
             const shop = shopOf(me, doc.data);
             if (!shop) return fail('Tài khoản của bạn không có số liệu trong tháng này.', 403);
             if (shop !== 'all') {
-              const rk = doc.rank && Array.isArray(doc.rank.rk) ? { at: doc.meta && doc.meta.updatedAt, rk: doc.rank.rk, ot: doc.rank.ot || [], hof: doc.rank.hof || null } : null;
+              const rk = doc.rank && Array.isArray(doc.rank.rk) ? { at: doc.meta && doc.meta.updatedAt, rk: doc.rank.rk, ot: doc.rank.ot || [], hof: hofFor(doc.rank.hof, shop) } : null;
               return json({ meta: doc.meta, archived: am, data: { ...filterShop(doc.data, shop), rankSnap: rk, viewer: { shop } } });
             }
           }
@@ -77,7 +79,7 @@ export default {
           const shop = shopOf(me, cur.data);
           if (!shop) return fail('Tài khoản chưa được gán siêu thị. Liên hệ quản trị để được gán siêu thị trong Quản lý tài khoản.', 403);
           if (shop !== 'all') {
-            const rankSnap = rank && Array.isArray(rank.rk) ? { at: rank.at, rk: rank.rk, ot: rank.ot || [], hof: rank.hof || null } : null;
+            const rankSnap = rank && Array.isArray(rank.rk) ? { at: rank.at, rk: rank.rk, ot: rank.ot || [], hof: hofFor(rank.hof, shop) } : null;
             return json({ meta: cur.meta, data: { ...filterShop(cur.data, shop), rankSnap, viewer: { shop } } });
           }
         }
