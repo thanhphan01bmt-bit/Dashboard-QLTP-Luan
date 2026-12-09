@@ -210,7 +210,7 @@ tr.muted-row td{color:var(--muted)}
 #tabCat,#catSec{display:none!important} /* đã bỏ phần thi đua ngành hàng */
 #tabComp,#compSec{display:none!important} /* đã bỏ bảng thi đua quản lý */
 #goalLoss tr.lxph th{background:var(--soft,rgba(127,127,127,.08));font-size:12.5px;font-weight:600}#goalLoss tr.lxp td{font-size:13px}
-#goalHof td.hc{font-weight:700;white-space:nowrap}#goalHof th:nth-child(2),#goalHof td:nth-child(2){width:30px;text-align:center;padding-left:4px;padding-right:4px}#goalHof td.hc{width:1%}#goalHof td.hs{font-weight:600}#goalHof tr.hg td{border-top:2px solid var(--grid)}#hofBox{margin:14px 0 4px}
+#goalHof td.hc{font-weight:700;white-space:nowrap}#goalHof th:nth-child(2),#goalHof td:nth-child(2){width:30px;text-align:center;padding-left:4px;padding-right:4px}#goalHof td.hc{width:1%}#goalHof td.hs{font-weight:600}#goalHof tr.hg td{border-top:2px solid var(--grid)}
 .spick{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.sp-chip{background:rgba(127,127,127,.12);border-radius:99px;padding:2px 4px 2px 9px;font-size:12.5px;white-space:nowrap}.sp-chip button{border:0;background:none;color:var(--bad);cursor:pointer;font-weight:700;padding:0 4px}.spick select{font:inherit;font-size:12.5px;max-width:220px}
 #goalBill tr.grp th{background:var(--soft,rgba(127,127,127,.08));font-weight:700}#goalBill tr.grp.fm th:first-child{color:var(--fmcg)}#goalBill tr.grp.fr th:first-child{color:var(--fresh)}
 .wrap:not(.v-prod) #prodSec{display:none}
@@ -243,8 +243,14 @@ tr.muted-row td{color:var(--muted)}
 .lvp.l0{background:var(--bad-bg);color:var(--bad)}.lvp.l1{background:var(--warn-bg);color:#9a6400}.lvp.l2,.lvp.l3,.lvp.l4{background:var(--good-bg);color:var(--good)}
 .wrap:not(.v-year) #yearSec{display:none}
 .wrap:not(.v-goal) #goalSec{display:none}
-.wrap.v-goal>section:not(#goalSec):not(#thsSec):not(#pcSec),.wrap.v-goal>.two{display:none!important}
-.wrap:not(.v-goal) #thsSec,.wrap:not(.v-goal) #pcSec{display:none!important}
+.wrap.v-goal>section:not(#goalSec):not(#thsSec):not(#pcSec):not(#hofSec),.wrap.v-goal>.two{display:none!important}
+.wrap:not(.v-goal) #thsSec,.wrap:not(.v-goal) #pcSec,.wrap:not(.v-goal) #hofSec{display:none!important}
+/* 2 khung nổi bật đầu tab Mục tiêu ngày: Thi đua sản phẩm, Bảng vinh danh */
+.hl-card{position:relative;border-width:2px;border-style:solid;box-shadow:0 6px 22px -10px rgba(0,0,0,.25)}
+.hl-green{border-color:var(--accent);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 9%,var(--surface,#fff)) 0,var(--surface,#fff) 140px)}
+.hl-gold{border-color:#e0a526;background:linear-gradient(180deg,color-mix(in srgb,#f4c542 16%,var(--surface,#fff)) 0,var(--surface,#fff) 150px)}
+.hl-card .sec-title h2,#hofSec #gh0{font-size:18px}
+#hofSec #hofBox{margin:0}#hofSec #gh0{margin:0 0 10px;color:#9a6a00;font-weight:700}#hofSec #gh0 small{color:var(--ink2)}
 .pc-c{border:1px solid var(--grid);border-radius:12px;padding:12px 14px;margin:10px 0 0}.pc-c h3{margin:0;font-size:15px}.pc-m{font-size:12.5px;color:var(--ink2);margin:4px 0 8px;line-height:1.55}
 .pc-st{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}.pc-st.on{background:rgba(34,160,90,.15);color:var(--good)}.pc-st.end{background:rgba(127,127,127,.15);color:var(--ink2)}.pc-st.soon{background:rgba(230,150,30,.18);color:#b46b00}
 .pc-act{float:right;display:flex;gap:6px}.pc-act button,#pcNew{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:8px;border:1px solid var(--grid);background:var(--card,transparent);color:inherit;cursor:pointer}
@@ -637,7 +643,7 @@ body.pv .wrap{padding-bottom:120px}
     <button class="tab" role="tab" type="button" data-view="year" id="tabYear"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="tl">Doanh thu năm</span><span class="ts">Năm</span></button>
   </nav>
 
-  <section class="card" id="pcSec" hidden>
+  <section class="card hl-card hl-green" id="pcSec" hidden>
     <div class="sec-title"><h2>Thi đua sản phẩm <small class="muted">bán / nhập trong thời gian thi đua</small></h2><button type="button" id="pcNew" hidden>+ Tạo chương trình</button></div>
     <form id="pcForm" hidden autocomplete="off">
       <label>Tên chương trình<input id="pcNm" maxlength="80" placeholder="VD: Thi đua bán Cá basa phi lê"></label>
@@ -651,6 +657,10 @@ body.pv .wrap{padding-bottom:120px}
     <div id="pcBody"></div>
   </section>
 
+  <section class="card hl-card hl-gold" id="hofSec" hidden>
+    <div id="hofBox" hidden><h3 class="gh" id="gh0">🏆 Bảng vinh danh</h3><div class="tbl-wrap"><table id="goalHof"></table></div></div>
+  </section>
+
   <section class="card" id="goalSec">
     <div class="sec-title"><h2 id="goalTitle">Mục tiêu ngày</h2><div class="row"><span class="note" id="goalNote"></span><button class="btn no-cap" id="pcNew2" type="button" hidden title="Tạo chương trình thi đua sản phẩm">+ Thi đua SP</button><button class="btn no-cap" id="goalImgBtn" type="button" title="Tải 1 ảnh chung cả mục tiêu ngày">🖼️ Tải ảnh</button><button class="btn primary no-cap" id="goalPdf" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>Tải PDF</button></div></div>
     <div class="goalbar"><label for="goalPct" class="ed-only" hidden>Mục tiêu tăng trưởng so với tháng <span data-t="P"></span>: <input type="number" id="goalPct" step="1" min="-50" max="100" value="0"> %</label><span class="view-only" style="font-size:12.5px;color:var(--ink2)">Mục tiêu tăng trưởng so với tháng <span data-t="P"></span>: <b id="goalPctTxt"></b></span><span class="muted m-hide" style="font-size:12px" id="goalHint"></span></div>
@@ -659,7 +669,6 @@ body.pv .wrap{padding-bottom:120px}
     <div id="goalBlk1"><h3 class="gh" id="gh1">1. Doanh thu</h3>
     <div class="ghero" id="goalHero" hidden></div>
     <div class="tbl-wrap"><table id="goalTbl"></table></div></div>
-    <div id="hofBox" hidden><h3 class="gh" id="gh0">🏆 Bảng vinh danh</h3><div class="tbl-wrap"><table id="goalHof"></table></div></div>
     <div class="goal2">
       <div><h3 class="gh" id="gh5">2. Doanh thu theo ngành hàng</h3><div class="tbl-wrap"><table id="goalBill"></table></div></div>
       <div><h3 class="gh" id="gh4">3. Tỷ lệ bán Trứng</h3><div class="tbl-wrap"><table id="goalEgg"></table></div></div>
@@ -851,45 +860,64 @@ async function renderGoalPages(opt={}){
   if(opt.head){if(opt.sub){txt(opt.sub,MG,y+8,`400 15px ${F}`,C.ink2);y+=30}else y+=6}
   else if(!opt.secs){txt(sub,MG,y+8,`400 15px ${F}`,C.ink2);y+=34}else y+=6;
   const wrapLines=(t,font,maxW)=>{ctx.font=font;const words=t.split(' ');const out=[];let line='';for(const w of words){const tt=line?line+' '+w:w;if(ctx.measureText(tt).width>maxW&&line){out.push(line);line=w}else line=tt}if(line)out.push(line);return out};
-  const table=(title,tbl)=>{
+  // màu chữ của ô lấy theo dashboard (đỏ / xanh / cam / mờ), quy về bảng màu sáng để ảnh luôn nền trắng dù dashboard đang chế độ tối
+  const tone=el=>{if(!el)return'';if(el.classList&&(el.classList.contains('muted')))return'muted';let c='';try{c=getComputedStyle(el).color}catch(e){}const m=String(c).match(/\d+(\.\d+)?/g);if(!m)return'';const [r,g,b]=m.map(Number);
+    if(r>g+50&&r>b+40)return g>110&&b<90?'warn':'bad';if(g>r+25&&g>=b-10)return'good';return''};
+  const TC={bad:C.bad,good:C.good,warn:'#b45f06',muted:C.muted};
+  const table=(title,tbl,sub)=>{
     const rows=[...tbl.querySelectorAll('tr')].filter(tr=>!tr.classList.contains('lxd')).map(tr=>({kind:tr.parentElement.tagName,cells:[...tr.children].map(td=>{const pill=td.querySelector('.pill');const small=td.querySelector('small');
-      return{t:(pill?pill.textContent+(small?'  '+small.textContent:''):td.textContent).replace(/[\u2600-\u27BF\uFE0F]|\uD83C[\uDF00-\uDFFF]|\uD83D[\uDC00-\uDE4F\uDE80-\uDEFF]|\uD83E[\uDD00-\uDDFF]/g,'').replace(/\s+/g,' ').trim(),left:td.classList.contains('l')||td===tr.children[0],
-        col:td.classList.contains('pos')||td.querySelector('.pos')?'pos':td.classList.contains('neg')||td.querySelector('.neg')?'neg':'',pill:pill?(pill.classList.contains('up')?'up':'down'):null,need:td.classList.contains('need'),bold:!!td.querySelector('b')||td.tagName==='TH'}})}));
+      const main=(pill?pill.textContent:small&&!pill?[...td.childNodes].filter(n=>!(n.nodeType===1&&n.tagName==='SMALL')).map(n=>n.textContent).join(''):td.textContent).replace(/\s+/g,' ').trim();
+      const inner=td.querySelector('b,strong,.pos,.neg')||td.firstElementChild&&td.firstElementChild.tagName!=='SMALL'&&td.firstElementChild||td;
+      let col=td.classList.contains('pos')||td.querySelector('.pos')?'good':td.classList.contains('neg')||td.querySelector('.neg')?'bad':tone(inner)||tone(td);
+      const fw=(()=>{try{return parseInt(getComputedStyle(inner).fontWeight)||400}catch(e){return 400}})();
+      return{t:main,sm:small?small.textContent.replace(/\s+/g,' ').trim():'',left:td.classList.contains('l')||td===tr.children[0],col,pill:pill?(pill.classList.contains('up')?'up':'down'):null,need:td.classList.contains('need'),bold:fw>=600||!!td.querySelector('b')||td.tagName==='TH',span:+td.colSpan||1}})}));
     if(!rows.length)return;
-    const nc=Math.max(...rows.map(r=>r.cells.length));let fs=14;const RH=27,PAD=10;
-    const measure=()=>{const w=new Array(nc).fill(0);rows.forEach(r=>{if(r.cells.length<nc)return;r.cells.forEach((c,i)=>{ctx.font=`${c.bold?600:400} ${fs}px ${F}`;w[i]=Math.max(w[i],ctx.measureText(c.t).width+2*PAD+(c.pill?12:0))})});return w};
+    const IN=14,X0=MG+IN,IW=UW-2*IN;
+    const nc=Math.max(...rows.map(r=>r.cells.reduce((t,c)=>t+(c.span||1),0)));let fs=14;const RH=30,PAD=10;
+    const cw=(c,f)=>{ctx.font=`${c.bold?600:400} ${f}px ${F}`;let w=ctx.measureText(c.t).width;if(c.sm){ctx.font=`400 ${f-2}px ${F}`;w+=ctx.measureText(c.sm).width+8}return w+2*PAD+(c.pill?12:0)};
+    const measure=()=>{const w=new Array(nc).fill(0);rows.forEach(r=>{if(r.cells.length<nc)return;r.cells.forEach((c,i)=>{w[i]=Math.max(w[i],cw(c,fs))})});return w};
     let wd=measure();let tot=wd.reduce((a,b)=>a+b,0);
     // bảng quá rộng: thu nhỏ chữ để tên siêu thị không bị cắt
-    for(let k=0;k<6&&tot>UW&&fs>10;k++){fs=Math.max(10,Math.floor(fs*UW/tot*10)/10);wd=measure();tot=wd.reduce((a,b)=>a+b,0)}
-    const sc=tot>UW?UW/tot:1;let extra=tot<UW?(UW-tot):0;const W=wd.map((w,i)=>w*sc+(i===0?extra:0));
-    const drawRow=r=>{if(r.cells.length<nc){ctx.font=`400 ${fs}px ${F}`;const ls=wrapLines(r.cells[0].t,`400 ${fs}px ${F}`,UW-2*PAD);ls.forEach((l,k)=>txt(l,MG+PAD,y+RH/2+k*22,`400 ${fs}px ${F}`,C.muted));y+=Math.max(RH,ls.length*22+12);return}
+    for(let k=0;k<6&&tot>IW&&fs>10;k++){fs=Math.max(10,Math.floor(fs*IW/tot*10)/10);wd=measure();tot=wd.reduce((a,b)=>a+b,0)}
+    const sc=tot>IW?IW/tot:1;let extra=tot<IW?(IW-tot):0;const W=wd.map((w,i)=>w*sc+(i===0?extra:0));
+    // khung như dashboard: viền xanh, dải tiêu đề nền xanh nhạt
+    const y0=y,HB=title?46:0;
+    if(title){ctx.fillStyle=C.accSoft;ctx.beginPath();ctx.roundRect?ctx.roundRect(MG,y,UW,HB,[12,12,0,0]):ctx.rect(MG,y,UW,HB);ctx.fill();
+      const tm=String(title.t||title),ts=String(title.s||'');txt(tm,MG+16,y+HB/2,`700 19px ${F}`,C.acc);if(ts){ctx.font=`700 19px ${F}`;txt(ts,MG+16+ctx.measureText(tm).width+12,y+HB/2+1,`400 14px ${F}`,C.ink2)}
+      ctx.fillStyle='#bfe0d4';ctx.fillRect(MG,y+HB-1,UW,1);y+=HB+12}else y+=8;
+    const drawRow=r=>{if(r.cells.length<nc&&r.cells.length===1){const c=r.cells[0];const ls=wrapLines(c.t+(c.sm?' '+c.sm:''),`400 ${fs}px ${F}`,IW-2*PAD);ls.forEach((l,k)=>txt(l,X0+PAD,y+RH/2+k*22,`400 ${fs}px ${F}`,TC[c.col]||C.muted));y+=Math.max(RH,ls.length*22+12);return}
       const isH=r.kind==='THEAD',isF=r.kind==='TFOOT';
-      if(isH||isF){ctx.fillStyle=C.head;ctx.fillRect(MG,y,UW,RH)}
-      let x=MG;r.cells.forEach((c,i)=>{const w=W[i];if(c.need){ctx.fillStyle=C.accSoft;ctx.fillRect(x,y,w,RH)}
-        const font=`${c.bold||isF?600:400} ${isH?Math.min(13,fs):fs}px ${F}`;let col=isH?C.ink2:c.col==='pos'?C.good:c.col==='neg'?C.bad:C.ink;if(c.need&&isH)col=C.acc;
-        if(c.pill){ctx.font=`600 13px ${F}`;const pt=c.t.split('  ')[0],rest=c.t.slice(pt.length).trim();const pw=ctx.measureText(pt).width+16;const px=c.left?x+PAD:x+w-PAD-pw-(rest?ctx.measureText(rest).width+8:0);
-          ctx.fillStyle=c.pill==='up'?C.goodBg:C.badBg;ctx.beginPath();ctx.roundRect?ctx.roundRect(px,y+4,pw,RH-8,9):ctx.rect(px,y+4,pw,RH-8);ctx.fill();
+      if(isH||isF){ctx.fillStyle=C.head;ctx.fillRect(X0,y,IW,RH)}
+      let x=X0,ci=0;r.cells.forEach(c=>{let w=0;for(let k=0;k<(c.span||1)&&ci<nc;k++,ci++)w+=W[ci];if(c.need){ctx.fillStyle=C.accSoft;ctx.fillRect(x,y,w,RH)}
+        const font=`${c.bold||isF?600:400} ${isH?Math.min(13,fs):fs}px ${F}`;let col=isH?C.ink2:TC[c.col]||C.ink;if(c.need&&isH)col=C.acc;
+        if(c.pill){ctx.font=`600 13px ${F}`;const pt=c.t,rest=c.sm;const pw=ctx.measureText(pt).width+16;const px=c.left?x+PAD:x+w-PAD-pw-(rest?ctx.measureText(rest).width+8:0);
+          ctx.fillStyle=c.pill==='up'?C.goodBg:C.badBg;ctx.beginPath();ctx.roundRect?ctx.roundRect(px,y+5,pw,RH-10,9):ctx.rect(px,y+5,pw,RH-10);ctx.fill();
           txt(pt,px+8,y+RH/2,`600 13px ${F}`,c.pill==='up'?C.good:C.bad);if(rest)txt(rest,px+pw+8,y+RH/2,`400 13px ${F}`,c.pill==='up'?C.good:C.bad)}
-        else{ctx.save();ctx.beginPath();ctx.rect(x,y,w,RH);ctx.clip();txt(c.t,c.left?x+PAD:x+w-PAD,y+RH/2,font,col,c.left?'left':'right');ctx.restore()}
+        else{ctx.save();ctx.beginPath();ctx.rect(x,y,w,RH);ctx.clip();
+          if(c.sm&&c.left){txt(c.t,x+PAD,y+RH/2,font,col,'left');ctx.font=font;const tw=ctx.measureText(c.t).width;txt(c.sm,x+PAD+tw+6,y+RH/2+1,`400 ${Math.max(10,fs-2)}px ${F}`,C.muted,'left')}
+          else if(c.sm){ctx.font=`400 ${Math.max(10,fs-2)}px ${F}`;const sw=ctx.measureText(c.sm).width;txt(c.sm,x+w-PAD,y+RH/2+1,`400 ${Math.max(10,fs-2)}px ${F}`,C.muted,'right');txt(c.t,x+w-PAD-sw-6,y+RH/2,font,col,'right')}
+          else txt(c.t,c.left?x+PAD:x+w-PAD,y+RH/2,font,col,c.left?'left':'right');ctx.restore()}
         x+=w});
-      ctx.fillStyle=C.grid;ctx.fillRect(MG,y+RH-1,UW,1);y+=RH};
-    const head=rows.filter(r=>r.kind==='THEAD');
-    if(title){txt(title,MG,y+12,`700 18px ${F}`,C.ink);y+=30}
-    head.forEach(drawRow);
+      ctx.fillStyle=C.grid;ctx.fillRect(X0,y+RH-1,IW,1);y+=RH};
+    rows.filter(r=>r.kind==='THEAD').forEach(drawRow);
     rows.filter(r=>r.kind!=='THEAD').forEach(drawRow);
-    y+=20};
+    y+=14;
+    if(title){ctx.strokeStyle='#7fbfa8';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect?ctx.roundRect(MG+.75,y0+.75,UW-1.5,y-y0-1.5,12):ctx.rect(MG,y0,UW,y-y0);ctx.stroke()}
+    y+=22};
+  // tiêu đề mục (h3): phần chính + phần chữ nhỏ
+  const TT=id=>{const h=typeof id==='string'?document.getElementById(id):null;if(!h)return{t:String(id&&id.t!=null?id.t:id||''),s:''};const sm=h.querySelector('small');return{t:[...h.childNodes].filter(n=>!(n.nodeType===1&&n.tagName==='SMALL')).map(n=>n.textContent).join('').replace(/\s+/g,' ').trim(),s:sm?sm.textContent.replace(/\s+/g,' ').trim():''}};
   // các dòng chữ ngoài bảng (ô số, chú thích…) của 1 ô dashboard
   if(opt.lines&&opt.lines.length){opt.lines.forEach(l=>{const big=l.length<=22&&/\d/.test(l);const font=big?`700 20px ${F}`:`400 15px ${F}`;wrapLines(l,font,UW).forEach(w=>{txt(w,MG,y+12,font,big?C.ink:C.ink2);y+=big?30:24})});y+=14}
-  if(opt.secs)opt.secs.forEach(([g,t])=>{const el=typeof t==='string'?document.getElementById(t):t;if(el)table(typeof g==='string'?T(g):String((g&&g.t)||''),el)});else table(T('gh1'),document.getElementById('goalTbl'));
+  if(opt.secs)opt.secs.forEach(([g,t])=>{const el=typeof t==='string'?document.getElementById(t):t;if(el){const tt=typeof g==='string'?TT(g):{t:String((g&&g.t)||''),s:''};table(tt.t?tt:null,el)}});else table(TT('gh1'),document.getElementById('goalTbl'));
   if(opt.image){// ảnh PNG của 1 hoặc vài mục, để gửi kèm tin nhắn nhóm
     const ch=Math.min(PH,y+MG-20),im=document.createElement('canvas');im.width=PW*S;im.height=ch*S;const g=im.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,im.width,im.height);
     g.drawImage(cv,0,0,PW*S,ch*S,0,0,PW*S,ch*S);g.font=`400 ${11*S}px ${F}`;g.fillStyle=C.muted;g.textAlign='right';g.textBaseline='middle';g.fillText('Doanh thu khu vực QLTP Luân · luan56605.app',PW*S-MG*S,ch*S-14*S);
     return await new Promise(r=>im.toBlob(r,opt.jpeg?'image/jpeg':'image/png',.85))}
-  if(!document.getElementById('hofBox').hidden)table(T('gh0'),document.getElementById('goalHof'));
-  table(T('gh5'),document.getElementById('goalBill'));
-  table(T('gh4'),document.getElementById('goalEgg'));
-  table(T('gh2'),document.getElementById('goalFresh'));
-  table(T('gh3'),document.getElementById('goalLoss'));
+  if(!document.getElementById('hofBox').hidden)table(TT('gh0'),document.getElementById('goalHof'));
+  table(TT('gh5'),document.getElementById('goalBill'));
+  table(TT('gh4'),document.getElementById('goalEgg'));
+  table(TT('gh2'),document.getElementById('goalFresh'));
+  table(TT('gh3'),document.getElementById('goalLoss'));
   // fit everything onto one A4 page
   const ch=y+MG-10,out=document.createElement('canvas');out.width=OW;out.height=OH;const o=out.getContext('2d');o.fillStyle='#fff';o.fillRect(0,0,OW,OH);
   const FOOT=60,k=Math.min(OW/(PW*2),(OH-FOOT)/(ch*2)),dw=PW*2*k,dh=ch*2*k;o.imageSmoothingQuality='high';
@@ -1133,7 +1161,7 @@ function render(){
      let n=0;const st=ok[lastFull];for(let k=lastFull;k>=1&&ok[k]===st;k--)n++;return{st,n}};
    // ===== Bảng vinh danh (xem toàn khu vực): chuỗi ngày đạt mục tiêu, vượt mục tiêu ngày, tiến bộ 7 ngày, hủy thủy hải sản thấp, bán trứng tốt =====
    {const box=document.getElementById('hofBox'),ht=document.getElementById('goalHof');const SS=SHOPS.filter(s=>(D.shops||{})[s]);
-    if(cur!=='all'||SS.length<2||lastFull<1){box.hidden=true;if(cur==='all')window.__hofTxt=null}else{
+    if(cur!=='all'||SS.length<2||lastFull<1){box.hidden=true;box.closest('section').hidden=true;if(cur==='all')window.__hofTxt=null}else{
      const needAt=(s,k)=>{if(isNewS(s))return NEWG;const G=rev(s).goal;let cum=0;for(let i=1;i<k;i++)cum+=dv(s,i);return Math.max(0,(G-cum)/(DIM9-k+1))};
      const nm=s=>esc(shopName(s)),rows=[],TX=[];const add=(cat,list,sh)=>{if(list.length)TX.push(`${cat}: ${list.map(x=>shopName(x.s)+(sh?` (${sh(x)})`:'')).join(', ')}`);list.forEach((x,i)=>rows.push(`<tr${i===0?' class="hg"':''}><td class="hc">${i===0?cat:''}</td><td>${['🥇','🥈','🥉'][i]||''}</td><td class="l hs">${nm(x.s)}</td><td class="l">${x.t}</td></tr>`))};
      // 1) chuỗi ngày liền đạt mục tiêu doanh thu ngày (tính đến ngày đã đủ số)
@@ -1150,7 +1178,7 @@ function render(){
        add('🐟 Hủy thủy hải sản thấp',TH.filter(x=>x.n>=avgN*0.3&&x.h/x.n<=0.05).sort((a,b)=>a.h/a.n-b.h/b.n).slice(0,3).map(x=>({s:x.s,t:`hủy / nhập lũy kế tháng ${pct(x.h/x.n)}`,z:pct(x.h/x.n)})),x=>x.z);
        if(D.loss.hasX)add('🥚 Bán trứng tốt',SS.map(s=>({s,...agg(s,/^tr[uứ]ng/i)})).filter(x=>x.n>0&&x.x/x.n>=1).sort((a,b)=>b.x/b.n-a.x/a.n).slice(0,3).map(x=>({s:x.s,t:`bán / nhập trứng lũy kế tháng ${pct(x.x/x.n)}`,z:pct(x.x/x.n)})),x=>x.z)}
      window.__hofTxt=rows.length?[`🏆 Bảng vinh danh · số đến hết ngày ${lastFull}/${M}`,'🎉 Chúc mừng các siêu thị:',...TX].join('\n'):null;
-     box.hidden=!rows.length;document.getElementById('gh0').innerHTML=`🏆 Bảng vinh danh <small>số đến hết ngày ${lastFull}/${M}</small>`;
+     box.hidden=!rows.length;box.closest('section').hidden=box.hidden;document.getElementById('gh0').innerHTML=`🏆 Bảng vinh danh <small>số đến hết ngày ${lastFull}/${M}</small>`;
      ht.innerHTML=`<thead><tr><th class="l">Hạng mục</th><th></th><th class="l">Siêu thị</th><th class="l">Thành tích</th></tr></thead><tbody>${rows.join('')}</tbody>`}}
    const wowCell=(v,tag='td')=>v==null?`<${tag} class="muted">—</${tag}>`:`<${tag} class="${v>=0?'pos':'neg'}">${sgn(v)}</${tag}>`;
    const stkCell=x=>!x?'<td class="muted">—</td>':x.st?`<td class="pos" title="${x.n} ngày liền đạt cần/ngày">${x.n>=2?'🔥 ':''}${x.n} ngày đạt</td>`:`<td class="${x.n>=3?'neg':'muted'}" title="${x.n} ngày liền hụt cần/ngày">${x.n>=2?'⚠️ ':''}<b>${x.n} ngày hụt</b></td>`;
