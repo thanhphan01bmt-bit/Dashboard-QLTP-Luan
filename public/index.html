@@ -287,6 +287,7 @@ td.dt-big b{font-size:15px}
 .wb-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.wb-list li{background:var(--surface);border-radius:9px;padding:7px 10px;border-left:4px solid #e0a100;line-height:1.5}
 .wb-list li.lv2{border-left-color:var(--bad)}.wb-list li b.sh{cursor:pointer}.wb-list li b.sh:hover{text-decoration:underline}.wb-list .wi{display:block;color:var(--ink2)}.wb-list .wi::before{content:"• "}
 .wb-note{margin:8px 0 0;font-size:11.5px;color:var(--ink2)}
+#goalTodo{display:none!important} /* đã bỏ phần Việc cần làm hôm nay */
 .todo{border:1px solid var(--line);background:var(--surface2);border-radius:12px;padding:12px 14px;margin:0 0 14px}
 .td-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}.td-h b{font-size:15px}.td-h small{color:var(--ink2);font-size:12px}
 .td-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media (max-width:1100px){.td-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -636,8 +637,22 @@ body.pv .wrap{padding-bottom:120px}
     <button class="tab" role="tab" type="button" data-view="year" id="tabYear"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="tl">Doanh thu năm</span><span class="ts">Năm</span></button>
   </nav>
 
+  <section class="card" id="pcSec" hidden>
+    <div class="sec-title"><h2>Thi đua sản phẩm <small class="muted">bán / nhập trong thời gian thi đua</small></h2><button type="button" id="pcNew" hidden>+ Tạo chương trình</button></div>
+    <form id="pcForm" hidden autocomplete="off">
+      <label>Tên chương trình<input id="pcNm" maxlength="80" placeholder="VD: Thi đua bán Cá basa phi lê"></label>
+      <label>Sản phẩm (gõ mã hoặc tên rồi chọn, chọn được nhiều SP)<input id="pcQ" list="pcList" placeholder="Gõ mã hoặc tên sản phẩm Fresh"><datalist id="pcList"></datalist></label>
+      <div class="pc-chips" id="pcChips"></div>
+      <div class="row"><label>Từ ngày<input type="date" id="pcD1"></label><label>Đến ngày<input type="date" id="pcD2"></label><label>Mục tiêu bán / nhập (%)<input type="number" id="pcTg" min="1" max="200" step="0.1" value="95"></label></div>
+      <label>Giải thưởng / ghi chú (không bắt buộc)<input id="pcPz" maxlength="200" placeholder="VD: Top 3 siêu thị đạt mục tiêu thưởng 500.000đ"></label>
+      <div class="err" id="pcErr"></div>
+      <div class="btns"><button type="submit" class="pri" id="pcOk">Lưu chương trình</button><button type="button" id="pcCancel">Hủy</button></div>
+    </form>
+    <div id="pcBody"></div>
+  </section>
+
   <section class="card" id="goalSec">
-    <div class="sec-title"><h2 id="goalTitle">Mục tiêu ngày</h2><div class="row"><span class="note" id="goalNote"></span><button class="btn no-cap" id="goalImgBtn" type="button" title="Tải 1 ảnh chung cả mục tiêu ngày">🖼️ Tải ảnh</button><button class="btn primary no-cap" id="goalPdf" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>Tải PDF</button></div></div>
+    <div class="sec-title"><h2 id="goalTitle">Mục tiêu ngày</h2><div class="row"><span class="note" id="goalNote"></span><button class="btn no-cap" id="pcNew2" type="button" hidden title="Tạo chương trình thi đua sản phẩm">+ Thi đua SP</button><button class="btn no-cap" id="goalImgBtn" type="button" title="Tải 1 ảnh chung cả mục tiêu ngày">🖼️ Tải ảnh</button><button class="btn primary no-cap" id="goalPdf" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>Tải PDF</button></div></div>
     <div class="goalbar"><label for="goalPct" class="ed-only" hidden>Mục tiêu tăng trưởng so với tháng <span data-t="P"></span>: <input type="number" id="goalPct" step="1" min="-50" max="100" value="0"> %</label><span class="view-only" style="font-size:12.5px;color:var(--ink2)">Mục tiêu tăng trưởng so với tháng <span data-t="P"></span>: <b id="goalPctTxt"></b></span><span class="muted m-hide" style="font-size:12px" id="goalHint"></span></div>
     <div class="todo" id="goalTodo" hidden></div>
     <div class="warnbox" id="goalWarn" hidden style="display:none"></div>
@@ -654,19 +669,6 @@ body.pv .wrap{padding-bottom:120px}
     <p id="goalFoot" hidden></p>
   </section>
 
-  <section class="card" id="pcSec" hidden>
-    <div class="sec-title"><h2>Thi đua sản phẩm <small class="muted">bán / nhập trong thời gian thi đua</small></h2><button type="button" id="pcNew" hidden>+ Tạo chương trình</button></div>
-    <form id="pcForm" hidden autocomplete="off">
-      <label>Tên chương trình<input id="pcNm" maxlength="80" placeholder="VD: Thi đua bán Cá basa phi lê"></label>
-      <label>Sản phẩm (gõ mã hoặc tên rồi chọn, chọn được nhiều SP)<input id="pcQ" list="pcList" placeholder="Gõ mã hoặc tên sản phẩm Fresh"><datalist id="pcList"></datalist></label>
-      <div class="pc-chips" id="pcChips"></div>
-      <div class="row"><label>Từ ngày<input type="date" id="pcD1"></label><label>Đến ngày<input type="date" id="pcD2"></label><label>Mục tiêu bán / nhập (%)<input type="number" id="pcTg" min="1" max="200" step="0.1" value="95"></label></div>
-      <label>Giải thưởng / ghi chú (không bắt buộc)<input id="pcPz" maxlength="200" placeholder="VD: Top 3 siêu thị đạt mục tiêu thưởng 500.000đ"></label>
-      <div class="err" id="pcErr"></div>
-      <div class="btns"><button type="submit" class="pri" id="pcOk">Lưu chương trình</button><button type="button" id="pcCancel">Hủy</button></div>
-    </form>
-    <div id="pcBody"></div>
-  </section>
 
   <section class="card" id="thsSec" hidden>
     <div class="sec-title"><h2>Thi đua ngành Thủy hải sản &amp; Trứng tháng 12/2026 <small class="muted" id="thsSub"></small></h2><span class="note">Tổng khu vực · chỉ Quản trị chính xem</span></div>
@@ -1999,7 +2001,8 @@ window.__renderPcs=()=>renderPcs();
 function renderPcs(){const sec=document.getElementById('pcSec');if(!sec)return;const D=window.__THS_D;if(!D||!D.cur){sec.hidden=true;return}
   const me=window.__ME||{},isAdm=me.role==='admin'&&!(typeof ARCH!=='undefined'&&ARCH);
   const list=pcActive(D).slice().sort((a,b)=>(b.d1-a.d1)||String(b.at).localeCompare(String(a.at)));
-  sec.hidden=!list.length&&!isAdm;if(sec.hidden)return;
+  const F0=document.getElementById('pcForm'),nb2=document.getElementById('pcNew2');if(nb2){nb2.hidden=!isAdm||!!list.length;if(!nb2.dataset.b){nb2.dataset.b=1;nb2.onclick=()=>{F0.hidden=false;renderPcs();document.getElementById('pcNew').click();sec.scrollIntoView({block:'start'})}}}
+  sec.hidden=!list.length&&(F0.hidden||!isAdm);if(sec.hidden)return;
   const M=D.cur.m,Y=D.cur.y,dim=D.cur.dim,esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const L=D.loss&&D.loss.y===Y&&D.loss.m===M?D.loss:null,prod=(L&&L.prod)||{},K=new Set((L&&L.pcdK)||[]);
   const nf0=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1}),pc=v=>v==null?'—':new Intl.NumberFormat('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1}).format(v*100)+'%';
@@ -2023,7 +2026,7 @@ function renderPcs(){const sec=document.getElementById('pcSec');if(!sec)return;c
       <div class="pc-m">Sản phẩm: ${sp}<br>Thời gian: ${c.d1}/${M} – ${c.d2}/${M}/${Y}${last>=c.d1?` · số đến ngày ${last}/${M}`:''} · Mục tiêu bán / nhập từ ${pc(c.tg)}${c.pz?`<br>🎁 ${esc(c.pz)}`:''}</div>
       ${miss.length?`<div class="pc-m" style="color:var(--bad)">Chưa có số theo ngày của ${miss.length} SP từ đầu tháng: bấm Lấy số POS (dashboard tự lấy lại nhập xuất từ ngày 1) hoặc tải file nhập xuất Fresh từ ngày 1.</div>`:''}
       ${last>=c.d1?t:`<div class="pc-m">Chưa đến ngày thi đua hoặc chưa có số.</div>`}</div>`});
-  if(!list.length)h=`<p class="lhint" style="margin:8px 0 0">Chưa có chương trình thi đua sản phẩm tháng ${M}. Bấm "+ Tạo chương trình" để tạo.</p>`;
+  if(!list.length)h='';
   const body=document.getElementById('pcBody');body.innerHTML=h;
   // ---- quản trị: tạo / sửa / xóa ----
   if(!isAdm)return;
@@ -2035,7 +2038,7 @@ function renderPcs(){const sec=document.getElementById('pcSec');if(!sec)return;c
   const open=c=>{F.hidden=false;F.dataset.id=c?c.id:'';F.dataset.codes=JSON.stringify(c?c.codes:[]);$f('pcNm').value=c?c.nm:'';$f('pcTg').value=c?Math.round(c.tg*1000)/10:95;$f('pcPz').value=c?c.pz||'':'';
     const d0=Math.min(Math.max(today,1),dim);$f('pcD1').value=ymd(c?c.d1:d0);$f('pcD2').value=ymd(c?c.d2:dim);[$f('pcD1'),$f('pcD2')].forEach(i=>{i.min=ymd(1);i.max=ymd(dim)});$f('pcErr').textContent='';$f('pcQ').value='';chips();F.scrollIntoView({block:'nearest'});$f('pcNm').focus()};
   if(!F.dataset.bound){F.dataset.bound=1;
-    nb.onclick=()=>open(null);$f('pcCancel').onclick=()=>{F.hidden=true};
+    nb.onclick=()=>open(null);$f('pcCancel').onclick=()=>{F.hidden=true;window.__renderPcs()};
     $f('pcQ').addEventListener('change',()=>{const v=$f('pcQ').value.trim();const D2=window.__THS_D,P=(D2&&D2.loss&&D2.loss.prod)||{};let q=v.split(' · ')[0].trim();
       if(!P[q]){const k=v.toLowerCase();const hit=Object.keys(P).filter(x=>String(P[x][0]).toLowerCase().includes(k));if(hit.length===1)q=hit[0];else{$f('pcErr').textContent=hit.length?`Có ${hit.length} SP khớp, chọn 1 SP trong danh sách gợi ý.`:'Không tìm thấy SP trong số nhập xuất tháng này.';return}}
       const a=JSON.parse(F.dataset.codes||'[]');if(!a.includes(q))a.push(q);F.dataset.codes=JSON.stringify(a);$f('pcQ').value='';$f('pcErr').textContent='';chips()});
