@@ -307,6 +307,7 @@ tr.muted-row td{color:var(--muted)}
 .gh{margin:0 0 8px;font-size:14px;font-weight:600}.gh small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
 .goal2 table{min-width:0}
 #goalFresh .need{background:var(--accent-soft)}#goalFresh th.need{color:var(--accent)}#goalFresh td.need b{font-size:13.5px}
+#goalTbl .hx{display:none}
 .ghero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;margin:0 0 12px;padding:14px 16px;border-radius:12px;background:var(--surface2);border:1.5px solid var(--line)}
 .ghero.is-ok{border-color:var(--good);background:var(--good-bg)}.ghero.is-bad{border-color:var(--bad);background:var(--bad-bg)}
 .gh-l{font-size:13px;font-weight:600;color:var(--ink2)}
@@ -1283,7 +1284,7 @@ function render(){
        <div class="gh-s">${pc!=null?`<b>Đạt ${nf(1).format(pc*100)}%</b><span class="gh-lg"> so với cần/ngày</span> · ${ok?'vượt':'<span class="gh-lg">còn </span>thiếu'} <b>${tr1(Math.abs(gap))} tr</b>`:'Đã hết ngày trong tháng'}</div></div>
        <div class="gh-side gh-one"><div><span>Cần/ngày</span><b>${left>0?tr(r.need)+' tr':'—'}</b></div></div>`;
      gt.dataset.orig=JSON.stringify({H:[...gt.tHead.rows[0].cells].map(c=>c.textContent.trim()),R:[...gt.tBodies[0].rows[0].cells].map(c=>c.textContent.replace(/\s+/g,' ').trim())});
-     gt.querySelectorAll('tr').forEach(tr=>[3,2,1].forEach(i=>tr.cells[i]&&tr.cells[i].remove()))}else{hero.hidden=true;hero.innerHTML='';delete gt.dataset.orig}}
+     gt.querySelectorAll('tr').forEach(tr=>[3,2,1].forEach(i=>tr.cells[i]&&tr.cells[i].classList.add('hx'))) /* ẩn trên trang (đã có ô lớn), ảnh tải về vẫn có cột DT ngày */}else{hero.hidden=true;hero.innerHTML='';delete gt.dataset.orig}}
    gt.querySelectorAll('tr[data-s]').forEach(tr=>{const go=()=>setShop(tr.dataset.s);tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}});
    // 2. fresh: DT from ngành report (fresh categories) of report day, giá vốn cơ bản hôm nay from fresh file
    document.getElementById('gh2').innerHTML=`4. Hiệu quả Fresh <small>ngày ${d9}/${M}</small>`;
