@@ -33,6 +33,7 @@ export function filterShop(d, s) {
     if (L.prod) { nl.prod = {}; for (const c of codes) if (L.prod[c]) nl.prod[c] = L.prod[c]; }
     if (L.cpd) nl.cpd = pick(L.cpd, s);
     if (L.last) nl.last = { ...L.last, rows: pick(L.last.rows, s), pr: L.last.pr ? pick(L.last.pr, s) : null, ...(L.last.px ? { px: pick(L.last.px, s) } : {}) };
+    if (L.p7) { const q = {}; for (const k in L.p7) q[k] = pick(L.p7[k], s); nl.p7 = q; }
     if (L.pcd) { const pd = {}; for (const k in L.pcd) pd[k] = pick(L.pcd[k], s); nl.pcd = pd; }
     out.loss = nl;
   }
@@ -43,6 +44,8 @@ export function filterShop(d, s) {
     if (d.ytd.dd) { const dd = {}; for (const m in d.ytd.dd) dd[m] = pick(d.ytd.dd[m], s); out.ytd.dd = dd; }
     if (d.ytd.pt) { const pt = {}; for (const m in d.ytd.pt) { pt[m] = {}; for (const k in d.ytd.pt[m]) pt[m][k] = pick(d.ytd.pt[m][k], s); } out.ytd.pt = pt; }
   }
+  if (d.stock && d.stock.sh) { out.stock = { ...d.stock, sh: pick(d.stock.sh, s), L: pick(d.stock.L || {}, s) }; }
+  if (Array.isArray(d.pcs)) out.pcs = d.pcs.map((c) => (c && c.tb ? { ...c, tb: { ...c.tb, s: pick(c.tb.s || {}, s) } } : c));
   if (d.catm) { const cm = {}; for (const k in d.catm) cm[k] = { ...d.catm[k], c: pick(d.catm[k].c, s) }; out.catm = cm; }
   if (d.lossm) { const lm = {}; for (const k in d.lossm) { lm[k] = { ...d.lossm[k], q: pick(d.lossm[k].q, s) }; if (d.lossm[k].p) lm[k].p = pick(d.lossm[k].p, s); if (d.lossm[k].te) lm[k].te = { ...d.lossm[k].te, s: pick(d.lossm[k].te.s || {}, s) }; } out.lossm = lm; }
   if (d.hs) { const hs = {}; for (const k in d.hs) hs[k] = (d.hs[k] || []).map((e) => [e[0], pick(e[1], s)]); out.hs = hs; }

@@ -242,6 +242,13 @@ tr.muted-row td{color:var(--muted)}
 .spick{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.sp-chip{background:rgba(127,127,127,.12);border-radius:99px;padding:2px 4px 2px 9px;font-size:12.5px;white-space:nowrap}.sp-chip button{border:0;background:none;color:var(--bad);cursor:pointer;font-weight:700;padding:0 4px}.spick select{font:inherit;font-size:12.5px;max-width:220px}
 #goalBill tr.grp th{background:var(--soft,rgba(127,127,127,.08));font-weight:700}#goalBill tr.grp.fm th:first-child{color:var(--fmcg)}#goalBill tr.grp.fr th:first-child{color:var(--fresh)}
 .wrap:not(.v-prod) #prodSec{display:none}
+.wrap:not(.v-stock) #stockSec{display:none}
+.wrap.v-stock>section:not(#stockSec),.wrap.v-stock>.two,.wrap.v-stock .alertbar{display:none!important}
+.st-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 14px}.st-kpi>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface2)}
+.st-kpi span{display:block;font-size:12.5px;color:var(--ink2)}.st-kpi b{display:block;font-size:22px;margin-top:2px}.st-kpi small{font-size:12px;color:var(--muted)}.st-kpi .bad b{color:var(--bad)}.st-kpi .warn b{color:var(--warn)}
+.st-h{font-size:15px;margin:14px 0 8px}.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}.st-card{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface)}.st-card h4{margin:2px 2px 4px;font-size:14px;color:var(--accent)}.st-card .st-t th,.st-card .st-t td{padding:5px 6px;font-size:12.5px}.st-card table{table-layout:fixed;width:100%;min-width:0!important}.st-card th:first-child,.st-card td:first-child{width:26px}.st-card th:nth-child(3),.st-card td:nth-child(3){width:76px}.st-card th:nth-child(4),.st-card td:nth-child(4){width:40px}.st-card td.l,.st-card th.l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:none}.st-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.st-bar select{font:inherit;font-size:13px}
+.st-t td.l{max-width:420px;overflow:hidden;text-overflow:ellipsis}.st-t tr[data-s]{cursor:pointer}.st-t td .st-tag{font-size:11px;padding:1px 6px;border-radius:99px;background:var(--warn-bg,#fff4c2);color:var(--warn);margin-left:6px;white-space:nowrap}
+@media (max-width:760px){.st-grid{grid-template-columns:1fr}.st-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.st-kpi b{font-size:18px}.st-t .st-x{display:none}}
 .posbm{font-size:13px;line-height:1.55;background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
 .posbm .btn{display:inline-flex;margin:0 2px;padding:3px 10px;font-size:13px;cursor:grab}
 .posst{margin-top:6px;font-weight:600;color:var(--accent)}
@@ -685,6 +692,7 @@ body.pv .wrap{padding-bottom:120px}
     <button class="tab" role="tab" type="button" data-view="comp" id="tabComp"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span class="tl">Bảng thi đua Quản lý</span><span class="ts">Thi đua QL</span></button>
     <button class="tab" role="tab" type="button" data-view="cat" id="tabCat"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4z"/><path d="M14 17.5l2 2 4-4"/></svg><span class="tl">Thi đua ngành hàng</span><span class="ts">Ngành hàng</span></button>
     <button class="tab" role="tab" type="button" data-view="prod" id="tabProd"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7l-8-4-8 4 8 4 8-4zM4 7v10l8 4 8-4V7M12 11v10"/></svg><span class="tl">Sản phẩm</span><span class="ts">Sản phẩm</span></button>
+    <button class="tab" role="tab" type="button" data-view="stock" id="tabStock"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13M7 21v-8h10v8M7 17h10"/></svg><span class="tl">Tồn kho</span><span class="ts">Tồn kho</span></button>
     <button class="tab" role="tab" type="button" data-view="year" id="tabYear"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="tl">Doanh thu năm</span><span class="ts">Năm</span></button>
   </nav>
 
@@ -694,7 +702,8 @@ body.pv .wrap{padding-bottom:120px}
       <label>Tên chương trình<input id="pcNm" maxlength="80" placeholder="VD: Thi đua bán Cá basa phi lê"></label>
       <label>Sản phẩm (gõ mã hoặc tên rồi chọn, chọn được nhiều SP)<input id="pcQ" list="pcList" placeholder="Gõ mã hoặc tên sản phẩm Fresh"><datalist id="pcList"></datalist></label>
       <div class="pc-chips" id="pcChips"></div>
-      <div class="row"><label>Từ ngày<input type="date" id="pcD1"></label><label>Đến ngày<input type="date" id="pcD2"></label><label>Mục tiêu bán / nhập (%)<input type="number" id="pcTg" min="1" max="200" step="0.1" value="95"></label></div>
+      <label>Cách chấm<select id="pcTy" style="font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--grid);background:transparent;color:inherit"><option value="bn">Bán / nhập trong thời gian thi đua</option><option value="bt">Bán / tồn đầu kỳ (tồn ngày bắt đầu, từ file tồn kho)</option></select></label>
+      <div class="row"><label>Từ ngày<input type="date" id="pcD1"></label><label>Đến ngày<input type="date" id="pcD2"></label><label><span id="pcTgL">Mục tiêu bán / nhập (%)</span><input type="number" id="pcTg" min="1" max="200" step="0.1" value="95"></label></div>
       <label>Giải thưởng / ghi chú (không bắt buộc)<input id="pcPz" maxlength="200" placeholder="VD: Top 3 siêu thị đạt mục tiêu thưởng 500.000đ"></label>
       <div class="err" id="pcErr"></div>
       <div class="btns"><button type="submit" class="pri" id="pcOk">Lưu chương trình</button><button type="button" id="pcCancel">Hủy</button></div>
@@ -747,6 +756,11 @@ body.pv .wrap{padding-bottom:120px}
     <div class="tbl-wrap"><table id="yearTbl"></table></div>
     <div id="yoyBox"></div>
     <p class="lhint" style="margin:10px 0 0">Tháng <span data-t="M"></span> so sánh bằng doanh thu dự kiến cả tháng. Cột "TB/ngày" giúp so sánh công bằng giữa các tháng có số ngày khác nhau. Tháng <span data-t="P"></span> và <span data-t="M"></span> lấy từ file hằng ngày; các tháng trước và năm trước lấy từ file doanh thu / số bill. Cột "% so năm trước" của tháng <span data-t="M"></span> so doanh thu dự kiến với cả tháng năm trước.</p>
+  </section>
+
+  <section class="card" id="stockSec">
+    <div class="sec-title"><h2>Tồn kho siêu thị</h2><span class="note" id="stockNote"></span></div>
+    <div id="stockBody"></div>
   </section>
 
   <section class="card" id="prodSec">
@@ -1014,8 +1028,8 @@ async function exportGoalPdf(btn,filename){
   }catch(e){console.error(e);alert('Không tạo được PDF.')}
   finally{btn.disabled=false;btn.innerHTML=old}
 }
-const __R=(window.__ME||{}).role;let CAN_EDIT=__R==='admin'||__R==='editor';const IS_ADMIN=__R==='admin';let VIEW='goal';try{if(/^#(dash|dashboard)$/i.test(location.hash))VIEW='dash';if(/^#(doanh-?thu-?)?nam$/i.test(location.hash))VIEW='year';if(/^#muc-?tieu$/i.test(location.hash))VIEW='goal';if(/^#san-?pham$/i.test(location.hash))VIEW='prod';if(VIEW==='comp'&&matchMedia('(max-width:760px)').matches)VIEW='goal'}catch(e){}
-function applyView(){const w=document.querySelector('.wrap');if(!w)return;w.classList.toggle('v-comp',VIEW==='comp');w.classList.toggle('v-cat',VIEW==='cat');w.classList.toggle('v-year',VIEW==='year');w.classList.toggle('v-goal',VIEW==='goal');w.classList.toggle('v-prod',VIEW==='prod');
+const __R=(window.__ME||{}).role;let CAN_EDIT=__R==='admin'||__R==='editor';const IS_ADMIN=__R==='admin';let VIEW='goal';try{if(/^#(dash|dashboard)$/i.test(location.hash))VIEW='dash';if(/^#(doanh-?thu-?)?nam$/i.test(location.hash))VIEW='year';if(/^#muc-?tieu$/i.test(location.hash))VIEW='goal';if(/^#san-?pham$/i.test(location.hash))VIEW='prod';if(/^#ton-?kho$/i.test(location.hash))VIEW='stock';if(VIEW==='comp'&&matchMedia('(max-width:760px)').matches)VIEW='goal'}catch(e){}
+function applyView(){const w=document.querySelector('.wrap');if(!w)return;w.classList.toggle('v-comp',VIEW==='comp');w.classList.toggle('v-cat',VIEW==='cat');w.classList.toggle('v-year',VIEW==='year');w.classList.toggle('v-goal',VIEW==='goal');w.classList.toggle('v-prod',VIEW==='prod');w.classList.toggle('v-stock',VIEW==='stock');
   document.querySelectorAll('.tabs .tab').forEach(b=>{const on=b.dataset.view===VIEW;b.setAttribute('aria-selected',on);b.classList.toggle('on',on)})}
 function setView(v){VIEW=v;applyView();window.scrollTo({top:0});if(v==='dash')requestAnimationFrame(()=>drawCurrent&&drawCurrent())} // vẽ lại biểu đồ đúng chiều rộng khi mở tab
 document.addEventListener('click',e=>{const b=e.target.closest('.tabs .tab');if(b)setView(b.dataset.view)});
@@ -1416,6 +1430,7 @@ function render(){
      if(cap)b+=`<caption style="caption-side:bottom;text-align:left;font-size:12px;padding-top:6px;white-space:normal" class="muted">${cap}</caption>`;
      be.innerHTML=b}}
    try{renderThs()}catch(e){console.error(e)}
+   try{window.__ST_SCOPE=scope;window.__ST_CUR=cur;renderStock()}catch(e){console.error(e)}
    try{window.__PC_SCOPE=scope;renderPcs()}catch(e){console.error(e)}
    ['goalFresh','goalEgg','goalBill'].forEach(id=>document.getElementById(id).querySelectorAll('tr[data-s]').forEach(tr=>{const go=()=>setShop(tr.dataset.s);tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}}));
    // Việc cần làm hôm nay: siêu thị hụt doanh thu cần/ngày, hủy thủy hải sản cao, bán trứng thấp (hiển thị sau khung thi đua)
@@ -1966,12 +1981,42 @@ async function readSheet(buf,pick){
 }
 async function readFile(f){
   const aoa=f.aoa||await readSheet(await f.arrayBuffer());
-  const KEYS=['nganh hang bhx','tong so bill','ln luy ke','ma st','sl huy ton','chuong trinh thi dua','dieu kien nhan thuong'];
+  const KEYS=['nganh hang bhx','tong so bill','ln luy ke','ma st','sl huy ton','chuong trinh thi dua','dieu kien nhan thuong','ton kho sieu thi'];
   const hi=aoa.findIndex((r,i)=>i<15&&r&&r.some(c=>KEYS.includes(hk(c))));
   if(hi<0)throw new Error('Không nhận ra loại file: không thấy cột "Ngành hàng BHX", "Tổng số bill", "LN lũy kế" hoặc "Mã ST".');
   const H=aoa[hi].map(hk);const ix=n=>H.indexOf(hk(n));
   const rows=aoa.slice(hi+1).filter(r=>r&&r.some(c=>c!=null&&c!==''));
   const need=(...ns)=>{const miss=ns.filter(n=>ix(n)<0);if(miss.length)throw new Error('Thiếu cột: '+miss.join(', '));return ns.map(ix)};
+  if(ix('Tồn kho siêu thị')>=0&&ix('Mã Model')>=0){
+    // file "BC tồn theo model" (POS): tồn kho từng sản phẩm của từng siêu thị
+    const [cMd,cMn,cS,cQ]=need('Mã Model','Model','Mã siêu thị','Tồn kho siêu thị');const cPc=ix('Mã sản phẩm');const FR=/th[uủ]y h[aả]i s[aả]n|tr[aá]i c[aâ]y|th[iị]t|rau c[uủ]|tr[uứ]ng/i;const hi={},kvh={},fz={};const cTT=ix('Trạng thái kinh doanh của sản phẩm'),cW=ix('Số lượng đang đi đường'),cNg=ix('Ngành hàng');
+    const KV=new Set(Object.keys(((typeof PREVIEW_D!=='undefined'&&PREVIEW_D)||BASE_D||{}).shops||{}));
+    const cats=[],ci={},M=[],mi={},sh={},pop={},raw={};
+    const cat=v=>{const k=nz(v).trim()||'Khác';if(!(k in ci)){ci[k]=cats.length;cats.push(k)}return ci[k]};
+    const mod=(code,name,c)=>{if(!(code in mi)){mi[code]=M.length;M.push([code,name,c])}return mi[code]};
+    let n=0;
+    rows.forEach(r=>{const s=nz(r[cS]).split(' - ')[0].trim();if(!s||(KV.size&&!KV.has(s)))return;const code=nz(r[cMd]).trim();if(!code)return;
+      const st=cTT>=0?nz(r[cTT]).trim():'',q=+r[cQ]||0,w=cW>=0?(+r[cW]||0):0,c=cat(cNg>=0?r[cNg]:'');n++;
+      const o=sh[s]||(sh[s]={k:0,oos:0,way:0,cl:[0,0],ng:[0,0],c:{}});const oc=o.c[c]||(o.c[c]=[0,0]);
+      if(/^kd b[iì]nh th[uư][oờ]ng/i.test(st)){o.k++;oc[0]++;if(q>0)pop[code]=(pop[code]||0)+1;if(q<=0&&w<=0){o.oos++;oc[1]++;(raw[s]||(raw[s]={o:[],c:[]})).o.push([code,nz(r[cMn]).trim(),c])}}
+      if(w>0)o.way++;
+      if(q>0){(hi[s]||(hi[s]={}))[c]=(hi[s][c]||[]);hi[s][c].push([code,nz(r[cMn]).trim(),q]);const kk=(kvh[c]||(kvh[c]={}));const kq=kk[code]||(kk[code]=[nz(r[cMn]).trim(),0,0]);kq[1]+=q;kq[2]++}
+      if(cPc>=0&&FR.test(cats[c])){const pc=nz(r[cPc]).trim();if(pc)(fz[s]||(fz[s]={}))[pc]=[Math.round(q*100)/100,code,nz(r[cMn]).trim(),c,Math.round(w*100)/100]}
+      if(q>0&&/^clear/i.test(st)){o.cl[0]++;o.cl[1]+=q;(raw[s]||(raw[s]={o:[],c:[]})).c.push([code,nz(r[cMn]).trim(),c,q,1])}
+      if(q>0&&/^ng[uư]ng/i.test(st)){o.ng[0]++;o.ng[1]+=q;(raw[s]||(raw[s]={o:[],c:[]})).c.push([code,nz(r[cMn]).trim(),c,q,2])}});
+    if(!n)throw new Error('File tồn kho không có siêu thị nào thuộc khu vực.');
+    // danh sách theo siêu thị: hết hàng (ưu tiên SP nhiều siêu thị khác còn tồn), clear tồn / ngưng KD còn tồn (SL lớn trước)
+    const L={};for(const s in raw){const a=raw[s];
+      L[s]={o:a.o.sort((x,y)=>(pop[y[0]]||0)-(pop[x[0]]||0)).slice(0,150).map(x=>[mod(x[0],x[1],x[2]),pop[x[0]]||0]),
+            c:a.c.sort((x,y)=>y[3]-x[3]).slice(0,150).map(x=>[mod(x[0],x[1],x[2]),Math.round(x[3]*100)/100,x[4]])}}
+    // tồn cao: 10 SP SL tồn lớn nhất mỗi ngành (từng siêu thị và cả khu vực)
+    for(const s in hi){const H={};for(const c in hi[s])H[c]=hi[s][c].sort((a,b)=>b[2]-a[2]).slice(0,10).map(x=>[mod(x[0],x[1],+c),Math.round(x[2]*100)/100]);(L[s]||(L[s]={o:[],c:[]})).h=H}
+    const KH={};for(const c in kvh)KH[c]=Object.entries(kvh[c]).sort((a,b)=>b[1][1]-a[1][1]).slice(0,10).map(([code,v])=>[mod(code,v[0],+c),Math.round(v[1]*100)/100,v[2]]);
+    // hàng Fresh: tồn từng mã sản phẩm (dùng làm tồn đầu kỳ cho thi đua sản phẩm kiểu bán / tồn)
+    for(const s in fz){const F={};for(const pc in fz[s]){const v=fz[s][pc];F[pc]=[v[0],mod(v[1],v[2],v[3]),v[4]]}(L[s]||(L[s]={o:[],c:[]})).f=F}
+    const tm=String(f.name||'').match(/(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})/);
+    const at=tm?`${tm[1]}-${tm[2]}-${tm[3]}T${tm[4]}:${tm[5]}:00+07:00`:new Date().toISOString();
+    return{kind:'stock',stock:{at,n,cats,sh,L,M,KH},label:'Tồn kho',desc:`${Object.keys(sh).length} siêu thị · ${n.toLocaleString('vi-VN')} dòng sản phẩm${tm?` · số lúc ${tm[4]}:${tm[5]} ${tm[3]}/${tm[2]}`:''}`}}
   if(ix('Chương trình Thi đua')>=0||ix('Điều kiện nhận thưởng')>=0){
     // file chương trình thi đua ngành hàng: mỗi dòng 1 chương trình (cột tên: "Chương trình Thi đua" hoặc "Ngành hàng")
     const nmC=ix('Chương trình Thi đua')>=0?'Chương trình Thi đua':'Ngành hàng';
@@ -1993,10 +2038,10 @@ async function readFile(f){
     return{kind:'contest',list,label:'Thi đua ngành hàng',desc:list.map(c=>c.name).join(' · ')+(szInfo.length?' · '+szInfo.join(', '):'')}}
   if(ix('SL hủy tồn')>=0){
     const [cD,cS,cC,cN,cH,cM]=need('Ngày','Mã siêu thị','Ngành hàng - Phân tích','SL thực nhập','SL hủy tồn','SL mất mát kiểm kê');
-    const cP=ix('Mã sản phẩm'),cPN=ix('Tên sản phẩm'),cX=ix('SL thực xuất'),cTg=cX>=0?ix('SL tặng'):-1;const PCS=cP>=0&&cX>=0?pcCodes():new Set(),pcd={};const A0=()=>cX>=0?(cTg>=0?[0,0,0,0,0]:[0,0,0,0]):[0,0,0];
+    const cP=ix('Mã sản phẩm'),cPN=ix('Tên sản phẩm'),cX=ix('SL thực xuất'),cTg=cX>=0?ix('SL tặng'):-1;const PCS=cP>=0&&cX>=0?pcCodes():new Set(),pcd={},p7={};const A0=()=>cX>=0?(cTg>=0?[0,0,0,0,0]:[0,0,0,0]):[0,0,0];
     let rowsL={},prA={},prod={},dl={},pdA={},dr={};let days=0,y=0,m=0,n=0,mn=99;
     rows.forEach(r=>{const d=toYMD(r[cD]);if(!d)return;const code=nz(r[cS]).split(' - ')[0].trim();if(!code)return;const cat=nz(r[cC]);
-      const k=d.y*100+d.m;if(k>y*100+m){y=d.y;m=d.m;days=0;mn=99;rowsL={};prA={};prod={};dl={};pdA={};dr={};n=0;for(const z in pcd)delete pcd[z]}if(k<y*100+m)return;if(d.d>days)days=d.d;if(d.d<mn)mn=d.d;
+      const k=d.y*100+d.m;if(k>y*100+m){y=d.y;m=d.m;days=0;mn=99;rowsL={};prA={};prod={};dl={};pdA={};dr={};n=0;for(const z in pcd)delete pcd[z];for(const z in p7)delete p7[z]}if(k<y*100+m)return;if(d.d>days)days=d.d;if(d.d<mn)mn=d.d;
       const vn=numU(r[cN]),vh=numU(r[cH]),vm=numU(r[cM]),vx=cX>=0?numU(r[cX]):0,vt=cTg>=0?numU(r[cTg]):0;
       const o=rowsL[code]||(rowsL[code]={});const a=o[cat]||(o[cat]=A0());a[0]+=vn;a[1]+=vh;a[2]+=vm;if(cX>=0)a[3]+=vx;if(cTg>=0)a[4]+=vt;n++;{const r0=(dr[d.d]||(dr[d.d]={}));const ro=r0[code]||(r0[code]={});const ra=ro[cat]||(ro[cat]=A0());ra[0]+=vn;ra[1]+=vh;ra[2]+=vm;if(cX>=0)ra[3]+=vx;if(cTg>=0)ra[4]+=vt}const ds=dl[code]||(dl[code]={});const dd=ds[d.d]||(ds[d.d]={});const dc=dd[cat]||(dd[cat]=cX>=0?[0,0,0]:[0,0]);dc[0]+=vn;dc[1]+=vh+vm;if(cX>=0)dc[2]+=vx;
       if(PCS.size){const pc=nz(r[cP]);if(PCS.has(pc)){const a0=pcd[d.d]||(pcd[d.d]={}),a1=a0[code]||(a0[code]={}),a2=a1[pc]||(a1[pc]=[0,0]);a2[0]+=vn;a2[1]+=vx+vt}}
@@ -2079,8 +2124,43 @@ const lossTE=L=>{const s={};const nk=t=>String(t||'').normalize('NFD').replace(/
   return{t:!!(L&&L.hasT),s}};
 const lossQ=L=>{const q={};for(const s in (L&&L.rows)||{}){const o={};for(const c in L.rows[s]){const v=L.rows[s][c][3];if(v)o[c]=Math.round(v*1000)/1000}if(Object.keys(o).length)q[s]=o}return q};
 let EXTRA_LQ={};
+// ===== tab Tồn kho: từ file "BC tồn theo model" (tải lên riêng, không ảnh hưởng số liệu khác) =====
+// D.stock={at,n,cats:[ngành],sh:{siêu thị:{k:SKU đang KD,oos:SKU hết hàng,way:SKU đang đi đường,cl:[SKU,SL] clear tồn còn tồn,ng:[SKU,SL] ngưng KD còn tồn,c:{ngành:[k,oos]}}},L:{siêu thị:{o:[[SP,số ST khác còn tồn]],c:[[SP,SL,1 clear|2 ngưng]]}},M:[[mã model,tên,ngành]]}
+function renderStock(){const sec=document.getElementById('stockSec');if(!sec)return;const D=window.__THS_D;const body=document.getElementById('stockBody'),note=document.getElementById('stockNote');if(!D||!body)return;
+  const S=D.stock;const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  if(!S||!S.sh){note.textContent='';body.innerHTML=`<p class="lhint">Chưa có số tồn kho. Xuất báo cáo <b>BC tồn theo model</b> trên POS rồi bấm <b>Tải file lên</b> (tải riêng file này cũng được, các số liệu khác giữ nguyên).</p>`;return}
+  const nf1=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1});
+  const at=new Date(S.at);note.textContent=isNaN(at)?'':`số tồn lúc ${at.toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})}`;
+  const scope=(window.__ST_SCOPE&&window.__ST_SCOPE.length?window.__ST_SCOPE:Object.keys(D.shops||{})).filter(s=>S.sh[s]);const one=scope.length===1;const all=scope.length===Object.keys(S.sh).length;
+  const SN=s=>((D.shops||{})[s]||{}).name||s,M=S.M||[],CN=c=>(S.cats||[])[c]||'Khác';
+  // ngành không xét tồn cao
+  const nk=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const EX=['thucphamtuoisong','trangthietbiyte','vattubhx','dungcunhabep','kemcacloai','bhxhangkhuyenmai','thitgiacamgiasuc','thuyhaisan'];const ok=c=>{const k=nk(CN(c));return!EX.some(e=>k.startsWith(e))};
+  const card=(title,rows,withN)=>`<div class="st-card"><h4>${title}</h4><div class="tbl-wrap"><table class="st-t"><thead><tr><th>#</th><th class="l">Sản phẩm</th><th>SL tồn</th>${withN?'<th title="Số siêu thị đang tồn">ST</th>':''}</tr></thead><tbody>`+
+    rows.map((x,i)=>{const m=M[x.m]||[];return`<tr><td>${i+1}</td><td class="l" title="${esc(m[1]||m[0])}">${esc(m[1]||m[0])}${x.c!=null?` <small class="muted">· ${esc(CN(x.c))}</small>`:''}</td><td><b>${nf1.format(x.q)}</b></td>${withN?`<td>${x.n}</td>`:''}</tr>`}).join('')+`</tbody></table></div></div>`;
+  const shopTop=(s,cs,n)=>{const H=((S.L||{})[s]||{}).h||{};const out={};for(const c in H)if(ok(c))out[c]=H[c].slice(0,n).map(([m,q])=>({m,q}));return out};
+  let h='';
+  if(one){const s=scope[0];const T=shopTop(s,null,10);const cs=Object.keys(T).filter(c=>T[c].length).sort((a,b)=>T[b].reduce((t,x)=>t+x.q,0)-T[a].reduce((t,x)=>t+x.q,0));
+    h+=`<h3 class="st-h">10 sản phẩm tồn cao theo ngành hàng · ${esc(SN(s))}</h3><div class="st-grid">`+cs.map(c=>card(esc(CN(c)),T[c],false)).join('')+`</div>`;
+    if(!cs.length)h+=`<p class="lhint">Không có số tồn của siêu thị này.</p>`}
+  else{
+    // top 5 theo siêu thị (gộp các ngành được xét)
+    const R=scope.map(s=>{const T=shopTop(s,null,10);const a=[];for(const c in T)T[c].forEach(x=>a.push({...x,c:+c}));a.sort((x,y)=>y.q-x.q);return{s,a:a.slice(0,5),t:a.reduce((t,x)=>t+x.q,0)}}).filter(r=>r.a.length);
+    h+=`<h3 class="st-h">Top 5 sản phẩm tồn cao theo siêu thị</h3><div class="st-grid">`+R.map(r=>card(esc(SN(r.s)),r.a,false)).join('')+`</div>`;
+    // top 5 theo ngành hàng (cả khu vực / các siêu thị đang xem)
+    const agg={};if(all&&S.KH){for(const c in S.KH)if(ok(c))agg[c]=S.KH[c].slice(0,5).map(x=>({m:x[0],q:x[1],n:x[2]}))}
+    else{scope.forEach(s=>{const H=((S.L||{})[s]||{}).h||{};for(const c in H){if(!ok(c))continue;const A=agg[c]||(agg[c]={});H[c].forEach(([m,q])=>{const a=A[m]||(A[m]={m,q:0,n:0});a.q+=q;a.n++})}});for(const c in agg)agg[c]=Object.values(agg[c]).sort((a,b)=>b.q-a.q).slice(0,5)}
+    const cs=Object.keys(agg).filter(c=>agg[c].length).sort((a,b)=>agg[b].reduce((t,x)=>t+x.q,0)-agg[a].reduce((t,x)=>t+x.q,0));
+    h+=`<h3 class="st-h">Top 5 sản phẩm tồn cao theo ngành hàng${all?' · toàn khu vực':''}</h3><div class="st-grid">`+cs.map(c=>card(esc(CN(c)),agg[c],true)).join('')+`</div>`}
+  h+=`<p class="lhint" style="margin-top:10px">Không xét các ngành: Thực phẩm tươi sống, Thịt gia cầm gia súc, Thủy hải sản, Kem, Dụng cụ nhà bếp, Trang thiết bị y tế, Vật tư BHX, BHX – Hàng khuyến mãi.</p>`;
+  body.innerHTML=h}
 // ===== thi đua sản phẩm (Fresh): quản trị tạo chương trình bất kỳ; chấm theo SL bán (thực xuất + tặng) / SL thực nhập trong thời gian thi đua =====
 // D.pcs=[{id,nm,codes:[mã SP],y,m,d1,d2,tg:tỷ lệ mục tiêu,pz:giải thưởng,at,by}] · số theo ngày: D.loss.pcd[ngày][siêu thị][mã SP]=[nhập,bán], D.loss.pcdK = các SP có số từ ngày 1
+// thi đua kiểu bán / tồn đầu kỳ: chụp tồn từng SP của từng siêu thị từ file tồn kho làm tồn đầu kỳ.
+// Lấy file tồn mới nhất trước ngày bắt đầu; chưa có thì lấy file đầu tiên từ ngày bắt đầu trở đi, rồi giữ cố định.
+function pcBase(c,S){if(!c||c.ty!=='bt'||!S||!S.L)return c;const t=new Date(S.at);if(isNaN(t))return c;const v=new Date(t.getTime()+7*3600e3),sd=v.getUTCFullYear()*10000+(v.getUTCMonth()+1)*100+v.getUTCDate(),st=c.y*10000+c.m*100+c.d1;
+  const take=!c.tb||(sd<st&&(!c.tb.at||new Date(c.tb.at)<t));if(!take)return c;if(c.tb&&c.tb.sd>=st&&sd>=st)return c;
+  const o={};for(const s in S.L){const F=S.L[s].f||{};const x={};(c.codes||[]).forEach(q=>{if(F[q])x[q]=F[q][0]});if(Object.keys(x).length)o[s]=x}c.tb={at:S.at,sd,s:o};return c}
 function pcActive(B){const cu=(B&&B.cur)||{};return((B&&B.pcs)||[]).filter(c=>c&&c.y===cu.y&&c.m===cu.m)}
 function pcCodes(){const B=(typeof PREVIEW_D!=='undefined'&&PREVIEW_D)||(typeof BASE_D!=='undefined'?BASE_D:null)||window.__THS_D;const S=new Set();pcActive(B).forEach(c=>(c.codes||[]).forEach(q=>S.add(String(q))));return S}
 function pcMissing(B){const L=B&&B.loss,K=new Set((L&&L.pcdK)||[]);const miss=[];pcActive(B).forEach(c=>(c.codes||[]).forEach(q=>{if(!K.has(String(q)))miss.push(q)}));return miss}
@@ -2101,16 +2181,18 @@ function renderPcs(){const sec=document.getElementById('pcSec');if(!sec)return;c
   let h='';
   list.forEach(c=>{const last=Math.min(c.d2,(L&&L.days)||0),miss=(c.codes||[]).filter(q=>!K.has(String(q)));
     const st=today<c.d1?['soon','Sắp diễn ra']:today>c.d2?['end','Đã kết thúc']:['on','Đang diễn ra'];
-    const R=scope.map(s=>{let n=0,x=0;for(let d=c.d1;d<=last;d++){const o=L&&L.pcd&&L.pcd[d]&&L.pcd[d][s];if(o)(c.codes||[]).forEach(q=>{const v=o[q];if(v){n+=v[0];x+=v[1]}})}return{s,n,x,r:n>0?x/n:null}});
+    const BT=c.ty==='bt',TB=BT&&c.tb?c.tb.s||{}:null;
+    const R=scope.map(s=>{let n=0,x=0;for(let d=c.d1;d<=last;d++){const o=L&&L.pcd&&L.pcd[d]&&L.pcd[d][s];if(o)(c.codes||[]).forEach(q=>{const v=o[q];if(v){n+=v[0];x+=v[1]}})}if(BT){n=0;const b=(TB||{})[s]||{};(c.codes||[]).forEach(q=>{n+=Math.max(0,+b[q]||0)})}return{s,n,x,r:n>0?x/n:null}});
     R.sort((a,b)=>(b.r??-1)-(a.r??-1)||b.x-a.x);
     const nOk=R.filter(r=>r.r!=null&&r.r>=c.tg).length;let N=0,X=0,rk=0;
-    let t=`<div class="tbl-wrap"><table class="pc-t"><thead><tr><th>#</th><th class="l">Siêu thị</th><th class="pc-x">SL nhập</th><th class="pc-x">SL bán</th><th>Bán / nhập</th><th>Mục tiêu ${pc(c.tg)}</th></tr></thead><tbody>`;
+    let t=`<div class="tbl-wrap"><table class="pc-t"><thead><tr><th>#</th><th class="l">Siêu thị</th><th class="pc-x">${BT?'Tồn đầu kỳ':'SL nhập'}</th><th class="pc-x">SL bán</th><th>${BT?'Bán / tồn':'Bán / nhập'}</th><th>Mục tiêu ${pc(c.tg)}</th></tr></thead><tbody>`;
     R.forEach(r=>{N+=r.n;X+=r.x;const ok=r.r!=null&&r.r>=c.tg;if(r.r!=null)rk++;t+=`<tr><td>${r.r!=null?rk:''}</td><td class="l">${esc(SN(r.s))}</td><td class="pc-x">${r.n?nf0.format(r.n):'—'}</td><td class="pc-x">${r.n||r.x?nf0.format(r.x):'—'}</td><td><b>${pc(r.r)}</b></td><td class="${ok?'ok':r.r!=null?'neg':'muted'}">${r.r==null?'—':ok?'✅ Đạt':'<span class="pc-l">Còn </span>'+pc(c.tg-r.r)}</td></tr>`});
     t+=`</tbody>${R.length>1?`<tfoot><tr><th></th><th class="l">Toàn khu vực</th><th class="pc-x">${nf0.format(N)}</th><th class="pc-x">${nf0.format(X)}</th><th>${pc(N>0?X/N:null)}</th><th>${nOk}/${R.filter(r=>r.r!=null).length} ST đạt</th></tr></tfoot>`:''}</table></div>`;
     const sp=(c.codes||[]).map(q=>esc(q+' '+((prod[q]||[])[0]||''))).join(', ');
     h+=`<div class="pc-c" data-id="${esc(c.id)}">${isAdm?`<div class="pc-act"><button type="button" data-ed="${esc(c.id)}" title="Sửa">✏️<span class="pc-l2"> Sửa</span></button><button type="button" data-del="${esc(c.id)}" title="Xóa">🗑️<span class="pc-l2"> Xóa</span></button></div>`:''}
       <h3>${esc(c.nm)}<span class="pc-st ${st[0]}">${st[1]}</span></h3>
-      <div class="pc-m"><div class="pc-sp" title="${sp}">📦 ${sp}</div><div class="pc-tags"><span>📅 ${c.d1}/${M} – ${c.d2}/${M}${last>=c.d1?` · số đến ${last}/${M}`:''}</span><span>🎯 Bán / nhập ≥ ${pc(c.tg)}</span>${c.pz?`<span>🎁 ${esc(c.pz)}</span>`:''}</div></div>
+      <div class="pc-m"><div class="pc-sp" title="${sp}">📦 ${sp}</div><div class="pc-tags"><span>📅 ${c.d1}/${M} – ${c.d2}/${M}${last>=c.d1?` · số đến ${last}/${M}`:''}</span><span>🎯 ${c.ty==='bt'?'Bán / tồn đầu kỳ':'Bán / nhập'} ≥ ${pc(c.tg)}</span>${c.ty==='bt'?`<span>📦 Tồn đầu kỳ: ${c.tb?(()=>{const t=new Date(c.tb.at);return isNaN(t)?'đã có':'file tồn '+t.toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})})():'chưa có'}</span>`:''}${c.pz?`<span>🎁 ${esc(c.pz)}</span>`:''}</div></div>
+      ${c.ty==='bt'&&!c.tb?`<div class="pc-m" style="color:var(--bad)">Chưa có tồn đầu kỳ: tải file BC tồn theo model (tồn ngày bắt đầu hoặc trước đó).</div>`:''}
       ${miss.length&&today>=c.d1?`<div class="pc-m" style="color:var(--bad)">Chưa có số theo ngày của ${miss.length} SP từ đầu tháng: bấm Lấy số POS (dashboard tự lấy lại nhập xuất từ ngày 1) hoặc tải file nhập xuất Fresh từ ngày 1.</div>`:''}
       ${last>=c.d1?t:`<div class="pc-wait">${today<c.d1?`⏳ Bắt đầu ${c.d1}/${M}${c.d1-today===1?' (ngày mai)':` (còn ${c.d1-today} ngày)`}`:'Chưa có số của ngày thi đua: bấm Lấy số POS.'}</div>`}</div>`});
   if(!list.length)h='';
@@ -2122,9 +2204,10 @@ function renderPcs(){const sec=document.getElementById('pcSec');if(!sec)return;c
   const ymd=d=>`${Y}-${String(M).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
   const chips=()=>{const a=JSON.parse(F.dataset.codes||'[]');$f('pcChips').innerHTML=a.map(q=>`<span>${esc(q)} ${esc((prod[q]||[])[0]||'')}<button type="button" data-rm="${esc(q)}" title="Bỏ">×</button></span>`).join('');
     $f('pcChips').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{F.dataset.codes=JSON.stringify(a.filter(x=>x!==b.dataset.rm));chips()})};
-  const open=c=>{F.hidden=false;F.dataset.id=c?c.id:'';F.dataset.codes=JSON.stringify(c?c.codes:[]);$f('pcNm').value=c?c.nm:'';$f('pcTg').value=c?Math.round(c.tg*1000)/10:95;$f('pcPz').value=c?c.pz||'':'';
+  const open=c=>{F.hidden=false;F.dataset.id=c?c.id:'';F.dataset.codes=JSON.stringify(c?c.codes:[]);$f('pcNm').value=c?c.nm:'';$f('pcTg').value=c?Math.round(c.tg*1000)/10:95;$f('pcPz').value=c?c.pz||'':'';$f('pcTy').value=c&&c.ty==='bt'?'bt':'bn';$f('pcTgL').textContent=$f('pcTy').value==='bt'?'Mục tiêu bán / tồn đầu kỳ (%)':'Mục tiêu bán / nhập (%)';
     const d0=Math.min(Math.max(today,1),dim);$f('pcD1').value=ymd(c?c.d1:d0);$f('pcD2').value=ymd(c?c.d2:dim);[$f('pcD1'),$f('pcD2')].forEach(i=>{i.min=ymd(1);i.max=ymd(dim)});$f('pcErr').textContent='';$f('pcQ').value='';chips();F.scrollIntoView({block:'nearest'});$f('pcNm').focus()};
   if(!F.dataset.bound){F.dataset.bound=1;
+    $f('pcTy').onchange=()=>{$f('pcTgL').textContent=$f('pcTy').value==='bt'?'Mục tiêu bán / tồn đầu kỳ (%)':'Mục tiêu bán / nhập (%)'};
     nb.onclick=()=>open(null);$f('pcCancel').onclick=()=>{F.hidden=true;window.__renderPcs()};
     $f('pcQ').addEventListener('change',()=>{const v=$f('pcQ').value.trim();const D2=window.__THS_D,P=(D2&&D2.loss&&D2.loss.prod)||{};let q=v.split(' · ')[0].trim();
       if(!P[q]){const k=v.toLowerCase();const hit=Object.keys(P).filter(x=>String(P[x][0]).toLowerCase().includes(k));if(hit.length===1)q=hit[0];else{$f('pcErr').textContent=hit.length?`Có ${hit.length} SP khớp, chọn 1 SP trong danh sách gợi ý.`:'Không tìm thấy SP trong số nhập xuất tháng này.';return}}
@@ -2134,7 +2217,7 @@ function renderPcs(){const sec=document.getElementById('pcSec');if(!sec)return;c
       const err=!nm?'Nhập tên chương trình.':!codes.length?'Chọn ít nhất 1 sản phẩm.':!d1||!d2?`Chọn ngày trong tháng ${D2.cur.m}/${D2.cur.y}.`:d1>d2?'Từ ngày phải trước Đến ngày.':!(tg>0)?'Nhập mục tiêu bán / nhập.':'';
       if(err){$f('pcErr').textContent=err;return}
       const id=F.dataset.id||('pc'+Date.now().toString(36));const old=((PREVIEW_D||BASE_D).pcs||[]).find(c=>c.id===id);
-      const c={id,nm,codes,y:D2.cur.y,m:D2.cur.m,d1,d2,tg,pz:$f('pcPz').value.trim(),at:old?old.at:new Date().toISOString(),by:(window.__ME||{}).name||''};
+      const c={id,nm,codes,y:D2.cur.y,m:D2.cur.m,d1,d2,tg,ty:$f('pcTy').value==='bt'?'bt':'bn',pz:$f('pcPz').value.trim(),at:old?old.at:new Date().toISOString(),by:(window.__ME||{}).name||''};if(old&&old.tb&&old.d1===d1&&c.ty==='bt'&&String(old.codes)===String(codes))c.tb=old.tb;pcBase(c,(PREVIEW_D||BASE_D).stock);
       const arr=((PREVIEW_D||BASE_D).pcs||[]).filter(x=>x.id!==id);arr.push(c);F.hidden=true;window.__setPcs(arr,old?'Đã sửa chương trình thi đua sản phẩm.':'Đã tạo chương trình thi đua sản phẩm.')})}
   body.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>open(((PREVIEW_D||BASE_D).pcs||[]).find(c=>c.id===b.dataset.ed)));
   body.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.sure){window.__setPcs(((PREVIEW_D||BASE_D).pcs||[]).filter(c=>c.id!==b.dataset.del),'Đã xóa chương trình thi đua sản phẩm.')}else{b.dataset.sure=1;const o=b.innerHTML;b.textContent='Bấm lần nữa để xóa';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.innerHTML=o}},4000)}})}
@@ -2181,6 +2264,7 @@ function renderThs(){const sec=document.getElementById('thsSec');if(!sec)return;
   sub.textContent=`· số đến ngày ${Math.min(d12||0,(L12&&L12.days)||0)||'—'}/12`;
   note.textContent=(notes.length?notes.join(' '):'')+(notes.length?' ':'')+'Tỷ lệ bán T11 cố định 95,70%. Doanh thu Cá (Hải sản) + Trứng lấy từ file doanh thu ngành hàng; T12 dự kiến = lũy kế / số ngày có số × số ngày trong tháng.'}
 try{renderThs()}catch(e){console.error(e)} // lần vẽ đầu chạy trước khi khai báo ở đây xong
+try{renderStock()}catch(e){console.error(e)}
 try{renderPcs()}catch(e){console.error(e)}
 // doanh thu tổng và FRESH của 1 siêu thị trong 1 ngày (từ file ngành hàng): [tổng, fresh|null]
 function fmfr(o,s,d){const t=+(((o&&o.daily)||{})[s]||{})[d]||0;const f=(((o&&o.fday)||{})[s]||{})[d];let fr=null;
@@ -2200,7 +2284,7 @@ function merge(B,list){
   const mon={};
   mon[ymKey(B.cur.y,B.cur.m)]=Object.assign({y:B.cur.y,m:B.cur.m},B.sep);
   mon[ymKey(B.prev.y,B.prev.m)]=Object.assign({y:B.prev.y,m:B.prev.m},B.aug);
-  let shops=B.shops,fresh=B.fresh,freshMonth=B.freshMonth||null,loss=B.loss||null,contests=B.contests||null;
+  let shops=B.shops,fresh=B.fresh,freshMonth=B.freshMonth||null,loss=B.loss||null,contests=B.contests||null,stock=B.stock||null;
   let ytd=B.ytd?JSON.parse(JSON.stringify(B.ytd)):null,ly=B.ly?JSON.parse(JSON.stringify(B.ly)):null;const revs=[];
   // Tải từng ngày: file không bắt đầu từ ngày 1 thì ghép vào số liệu đã lưu của tháng đó (thay các ngày trùng).
   const bad=[],info=[],oldL=[];const cl=o=>{const r={};for(const k in o||{})r[k]=Object.assign({},o[k]);return r};
@@ -2251,7 +2335,8 @@ function merge(B,list){
         const rows=cl(base.rows);for(const sh in n.rows){const o=rows[sh]||(rows[sh]={});for(const c in n.rows[sh]){const a=n.rows[sh][c],b=o[c];o[c]=b?a.map((v,i)=>r3(v+(b[i]||0))):a.slice()}}
         const daily=cl(base.daily);for(const sh in n.daily)Object.assign(daily[sh]||(daily[sh]={}),n.daily[sh]);
         const nl={...base,rows,daily,days:n.days,last:n.last};delete nl.min;
-        {const pd={};for(const k in base.pcd||{})if(+k<n.min)pd[k]=base.pcd[k];Object.assign(pd,n.pcd||{});const K1=new Set(n.pcdK||[]);nl.pcd=pd;nl.pcdK=(base.pcdK||[]).filter(c=>K1.has(c))}if(hx)nl.hasX=true;else delete nl.hasX;if(base.hasT&&n.hasT)nl.hasT=true;else delete nl.hasT;
+        {const pd={};for(const k in base.pcd||{})if(+k<n.min)pd[k]=base.pcd[k];Object.assign(pd,n.pcd||{});const K1=new Set(n.pcdK||[]);nl.pcd=pd;nl.pcdK=(base.pcdK||[]).filter(c=>K1.has(c))}
+        {const q={};for(const k in base.p7||{})if(+k<n.min&&+k>n.days-8)q[k]=base.p7[k];for(const k in n.p7||{})q[k]=n.p7[k];if(Object.keys(q).length)nl.p7=q;else delete nl.p7}if(hx)nl.hasX=true;else delete nl.hasX;if(base.hasT&&n.hasT)nl.hasT=true;else delete nl.hasT;
         if(base.cpd&&n.cpd){const cp=cl(base.cpd);for(const sh in cp)for(let q=n.min;q<=n.days;q++)delete cp[sh][q];for(const sh in n.cpd)Object.assign(cp[sh]||(cp[sh]={}),n.cpd[sh]);nl.cpd=cp;nl.cpn=Object.assign({},base.cpn,n.cpn)}
         else{delete nl.cpd;delete nl.cpn;if(n.cpd)info.push(`Nhập xuất Fresh ${mm}: số đã lưu chưa có sản lượng bán theo sản phẩm (thi đua SP heo C.P). Tải lại file nhập xuất từ ngày 1 để tính.`)}
         // tab Sản phẩm: trừ số ngày cuối đã lưu (nếu tải lại cùng ngày) rồi cộng số mới
@@ -2266,6 +2351,7 @@ function merge(B,list){
           nl.pr=pr;nl.prod=Object.assign({},loss.prod,n.prod);nl.prd=n.prd}
         const rep=base!==loss;loss=nl;info.push(`Nhập xuất Fresh ${mm}: ${rep?'thay số':'ghép'} ngày ${n.min}${n.days>n.min?'–'+n.days:''} vào số đã lưu (nay có đến ngày ${n.days}).`)}}
     if(p.kind==='contest')contests=p.list;
+    if(p.kind==='stock')stock=p.stock;
     if(p.kind==='fresh'){fresh=p.rows;freshMonth=p.month||freshMonth}
   });
   // doanh thu theo tháng: năm mới nhất vào ytd, năm liền trước vào ly (để so cùng kỳ)
@@ -2305,7 +2391,7 @@ function merge(B,list){
   const pack=o=>{const cd={};for(const k in o.cd||{})if(+k>(o.days||0)-9)cd[k]=o.cd[k];return{daily:o.daily,cat:o.cat,days:o.days,bills:o.bills,billDays:o.billDays,fday:o.fday,catLast:o.catLast,cd}};
   if(loss&&loss.px&&shops){const keep=T=>{const o={};for(const s in T||{})if(shops[s])o[s]=T[s];return o};loss={...loss,px:keep(loss.px)};if(loss.last&&loss.last.px)loss.last={...loss.last,px:keep(loss.last.px)}}
   const hs=snapHS(B.hs,c);
-  const D={shops,freshCats:B.freshCats,hs,cur:{m:c.m,y:c.y,dim:dimOf(c.y,c.m)},prev:{m:pm.m,y:pm.y,dim:dimOf(pm.y,pm.m)},aug:pack(p),sep:pack(c),fresh,freshMonth,loss,ytd,ly,catm,lossm,contests,goalPct:(PREVIEW_D||B).goalPct||0,pcs:(PREVIEW_D||B).pcs||null};
+  const D={shops,freshCats:B.freshCats,hs,cur:{m:c.m,y:c.y,dim:dimOf(c.y,c.m)},prev:{m:pm.m,y:pm.y,dim:dimOf(pm.y,pm.m)},aug:pack(p),sep:pack(c),fresh,freshMonth,loss,ytd,ly,catm,lossm,contests,stock,goalPct:(PREVIEW_D||B).goalPct||0,pcs:(((PREVIEW_D||B).pcs)||null)&&JSON.parse(JSON.stringify((PREVIEW_D||B).pcs)).map(c=>pcBase(c,stock))};
   const warn=[...info];
   if(p.days<dimOf(pm.y,pm.m))warn.push(`Doanh thu tháng ${pm.m} mới có đến ngày ${p.days}. Nên tải thêm file ngành hàng tháng ${pm.m} đủ cả tháng để so sánh chính xác.`);
   if(p.billDays<dimOf(pm.y,pm.m))warn.push(`Số bill tháng ${pm.m} mới có đến ngày ${p.billDays}. Nên tải thêm file doanh thu tháng ${pm.m} đủ cả tháng.`);
