@@ -2135,7 +2135,7 @@ function renderStock(){const sec=document.getElementById('stockSec');if(!sec)ret
   const SN=s=>((D.shops||{})[s]||{}).name||s,M=S.M||[],CN=c=>(S.cats||[])[c]||'Khác';
   // ngành không xét tồn cao
   const nk=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
-  const EX=['thucphamtuoisong','trangthietbiyte','vattubhx','dungcunhabep','kemcacloai','bhxhangkhuyenmai','thitgiacamgiasuc','thuyhaisan'];const ok=c=>{const k=nk(CN(c));return!EX.some(e=>k.startsWith(e))};
+  const EX=['thucphamtuoisong','trangthietbiyte','vattubhx','dungcunhabep','kemcacloai','bhxhangkhuyenmai','thitgiacamgiasuc','thuyhaisan','dungcugiadinh','phieumuahangdientu','thietbiit','phukienit','dichvuxaydungvabaotri','lamdep'];const ok=c=>{const k=nk(CN(c));return!EX.some(e=>k.startsWith(e))};
   const card=(title,rows,withN)=>`<div class="st-card"><h4>${title}</h4><div class="tbl-wrap"><table class="st-t"><thead><tr><th>#</th><th class="l">Sản phẩm</th><th>SL tồn</th>${withN?'<th title="Số siêu thị đang tồn">ST</th>':''}</tr></thead><tbody>`+
     rows.map((x,i)=>{const m=M[x.m]||[];return`<tr><td>${i+1}</td><td class="l" title="${esc(m[1]||m[0])}">${esc(m[1]||m[0])}${x.c!=null?` <small class="muted">· ${esc(CN(x.c))}</small>`:''}</td><td><b>${nf1.format(x.q)}</b></td>${withN?`<td>${x.n}</td>`:''}</tr>`}).join('')+`</tbody></table></div></div>`;
   const shopTop=(s,cs,n)=>{const H=((S.L||{})[s]||{}).h||{};const out={};for(const c in H)if(ok(c))out[c]=H[c].slice(0,n).map(([m,q])=>({m,q}));return out};
@@ -2147,12 +2147,9 @@ function renderStock(){const sec=document.getElementById('stockSec');if(!sec)ret
     // top 5 theo siêu thị (gộp các ngành được xét)
     const R=scope.map(s=>{const T=shopTop(s,null,10);const a=[];for(const c in T)T[c].forEach(x=>a.push({...x,c:+c}));a.sort((x,y)=>y.q-x.q);return{s,a:a.slice(0,5),t:a.reduce((t,x)=>t+x.q,0)}}).filter(r=>r.a.length);
     h+=`<h3 class="st-h">Top 5 sản phẩm tồn cao theo siêu thị</h3><div class="st-grid">`+R.map(r=>card(esc(SN(r.s)),r.a,false)).join('')+`</div>`;
-    // top 5 theo ngành hàng (cả khu vực / các siêu thị đang xem)
-    const agg={};if(all&&S.KH){for(const c in S.KH)if(ok(c))agg[c]=S.KH[c].slice(0,5).map(x=>({m:x[0],q:x[1],n:x[2]}))}
-    else{scope.forEach(s=>{const H=((S.L||{})[s]||{}).h||{};for(const c in H){if(!ok(c))continue;const A=agg[c]||(agg[c]={});H[c].forEach(([m,q])=>{const a=A[m]||(A[m]={m,q:0,n:0});a.q+=q;a.n++})}});for(const c in agg)agg[c]=Object.values(agg[c]).sort((a,b)=>b.q-a.q).slice(0,5)}
-    const cs=Object.keys(agg).filter(c=>agg[c].length).sort((a,b)=>agg[b].reduce((t,x)=>t+x.q,0)-agg[a].reduce((t,x)=>t+x.q,0));
-    h+=`<h3 class="st-h">Top 5 sản phẩm tồn cao theo ngành hàng${all?' · toàn khu vực':''}</h3><div class="st-grid">`+cs.map(c=>card(esc(CN(c)),agg[c],true)).join('')+`</div>`}
-  h+=`<p class="lhint" style="margin-top:10px">Không xét các ngành: Thực phẩm tươi sống, Thịt gia cầm gia súc, Thủy hải sản, Kem, Dụng cụ nhà bếp, Trang thiết bị y tế, Vật tư BHX, BHX – Hàng khuyến mãi.</p>`;
+}
+  
+  h+=`<p class="lhint" style="margin-top:10px">Không xét các ngành: Thực phẩm tươi sống, Thịt gia cầm gia súc, Thủy hải sản, Kem, Dụng cụ nhà bếp, Dụng cụ gia đình, Trang thiết bị y tế, Vật tư BHX, BHX – Hàng khuyến mãi, Phiếu mua hàng điện tử, Thiết bị IT, Phụ kiện IT, Dịch vụ xây dựng và bảo trì, Làm đẹp.</p>`;
   body.innerHTML=h}
 // ===== thi đua sản phẩm (Fresh): quản trị tạo chương trình bất kỳ; chấm theo SL bán (thực xuất + tặng) / SL thực nhập trong thời gian thi đua =====
 // D.pcs=[{id,nm,codes:[mã SP],y,m,d1,d2,tg:tỷ lệ mục tiêu,pz:giải thưởng,at,by}] · số theo ngày: D.loss.pcd[ngày][siêu thị][mã SP]=[nhập,bán], D.loss.pcdK = các SP có số từ ngày 1
