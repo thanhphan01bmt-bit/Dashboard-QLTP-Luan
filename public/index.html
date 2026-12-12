@@ -2718,10 +2718,14 @@ function goalSummary(){
 }
 window.__goalSummary=goalSummary;
 // Tóm tắt toàn khu vực (dùng cho thông báo đẩy) dù đang xem 1 siêu thị.
-function withAll(fn){const s=$('shopSel');if(!s||s.value==='all')return fn();
+// fn có thể trả Promise (vẽ ảnh chờ tải logo): phải chờ vẽ xong mới trả lại siêu thị đang xem.
+function withAll(fn){const s=$('shopSel');if(!s||s.value==='all'||![...s.options].some(o=>o.value==='all'))return fn();
   let ls=null;try{ls=localStorage.getItem('qltp-shop')}catch(e){}const old=s.value;
-  s.value='all';s.dispatchEvent(new Event('change'));let r;try{r=fn()}finally{
-  s.value=old;s.dispatchEvent(new Event('change'));try{if(ls!=null)localStorage.setItem('qltp-shop',ls)}catch(e){}}return r}
+  s.value='all';s.dispatchEvent(new Event('change'));
+  const back=()=>{s.value=old;s.dispatchEvent(new Event('change'));try{if(ls!=null)localStorage.setItem('qltp-shop',ls)}catch(e){}};
+  let r;try{r=fn()}catch(e){back();throw e}
+  if(r&&typeof r.then==='function')return r.then(v=>{back();return v},e=>{back();throw e});
+  back();return r}
 const areaSummary=()=>withAll(goalSummary);
 // Ảnh mục Doanh thu toàn khu vực (vẽ xong đồng bộ rồi mới trả lại phạm vi đang xem).
 // Ảnh 5 mục Mục tiêu ngày (toàn khu vực) gửi lên máy chủ sau mỗi lần lưu, để bot LINE trả ảnh khi có người bấm menu.
