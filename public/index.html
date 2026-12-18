@@ -2159,12 +2159,15 @@ function pcBase(c,S){if(!c||c.ty!=='bt'||!S||!S.L)return c;const t=new Date(S.at
   const take=!c.tb||(sd<st&&(!c.tb.at||new Date(c.tb.at)<t));if(!take)return c;if(c.tb&&c.tb.sd>=st&&sd>=st)return c;
   const o={};for(const s in S.L){const F=S.L[s].f||{};const x={};(c.codes||[]).forEach(q=>{if(F[q])x[q]=F[q][0]});if(Object.keys(x).length)o[s]=x}c.tb={at:S.at,sd,s:o};return c}
 function pcActive(B){const cu=(B&&B.cur)||{};return((B&&B.pcs)||[]).filter(c=>c&&c.y===cu.y&&c.m===cu.m)}
-function pcCodes(){const B=(typeof PREVIEW_D!=='undefined'&&PREVIEW_D)||(typeof BASE_D!=='undefined'?BASE_D:null)||window.__THS_D;const S=new Set();pcActive(B).forEach(c=>(c.codes||[]).forEach(q=>S.add(String(q))));return S}
-function pcMissing(B){const L=B&&B.loss,K=new Set((L&&L.pcdK)||[]);const miss=[];pcActive(B).forEach(c=>(c.codes||[]).forEach(q=>{if(!K.has(String(q)))miss.push(q)}));return miss}
+// thi đua đã hết hạn (qua ngày kết thúc, giờ Việt Nam): tự ẩn, không lấy số nữa
+function pcEnded(c){const v=new Date(Date.now()+7*3600e3),t=v.getUTCFullYear()*10000+(v.getUTCMonth()+1)*100+v.getUTCDate();return t>c.y*10000+c.m*100+c.d2}
+function pcCodes(){const B=(typeof PREVIEW_D!=='undefined'&&PREVIEW_D)||(typeof BASE_D!=='undefined'?BASE_D:null)||window.__THS_D;const S=new Set();pcActive(B).filter(c=>!pcEnded(c)).forEach(c=>(c.codes||[]).forEach(q=>S.add(String(q))));return S}
+function pcMissing(B){const L=B&&B.loss,K=new Set((L&&L.pcdK)||[]);const miss=[];pcActive(B).filter(c=>!pcEnded(c)).forEach(c=>(c.codes||[]).forEach(q=>{if(!K.has(String(q)))miss.push(q)}));return miss}
 window.__renderPcs=()=>renderPcs();
 function renderPcs(){const sec=document.getElementById('pcSec');if(!sec)return;const D=window.__THS_D;if(!D||!D.cur){sec.hidden=true;return}
   const me=window.__ME||{},isAdm=me.role==='admin'&&!(typeof ARCH!=='undefined'&&ARCH);
-  const list=pcActive(D).slice().sort((a,b)=>(b.d1-a.d1)||String(b.at).localeCompare(String(a.at)));
+  const all=pcActive(D),nEnd=all.filter(pcEnded).length;
+  const list=all.filter(c=>window.__PC_SHOWEND||!pcEnded(c)).slice().sort((a,b)=>(b.d1-a.d1)||String(b.at).localeCompare(String(a.at)));
   const F0=document.getElementById('pcForm'),nb2=document.getElementById('pcNew2');if(nb2){nb2.hidden=!isAdm||!!list.length;if(!nb2.dataset.b){nb2.dataset.b=1;nb2.onclick=()=>{F0.hidden=false;renderPcs();document.getElementById('pcNew').click();sec.scrollIntoView({block:'start'})}}}
   sec.hidden=!list.length&&(F0.hidden||!isAdm);if(sec.hidden)return;
   const M=D.cur.m,Y=D.cur.y,dim=D.cur.dim,esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -2193,7 +2196,9 @@ function renderPcs(){const sec=document.getElementById('pcSec');if(!sec)return;c
       ${miss.length&&today>=c.d1?`<div class="pc-m" style="color:var(--bad)">Chưa có số theo ngày của ${miss.length} SP từ đầu tháng: bấm Lấy số POS (dashboard tự lấy lại nhập xuất từ ngày 1) hoặc tải file nhập xuất Fresh từ ngày 1.</div>`:''}
       ${last>=c.d1?t:`<div class="pc-wait">${today<c.d1?`⏳ Bắt đầu ${c.d1}/${M}${c.d1-today===1?' (ngày mai)':` (còn ${c.d1-today} ngày)`}`:'Chưa có số của ngày thi đua: bấm Lấy số POS.'}</div>`}</div>`});
   if(!list.length)h='';
+  if(isAdm&&nEnd)h+=`<p class="lhint" style="margin:6px 0 0"><a href="#" id="pcEndT">${window.__PC_SHOWEND?'Ẩn':'Xem'} ${nEnd} thi đua đã kết thúc</a> <small class="muted">(chỉ Quản trị thấy, để sửa / xóa)</small></p>`;
   const body=document.getElementById('pcBody');body.innerHTML=h;
+  {const a=document.getElementById('pcEndT');if(a)a.onclick=e=>{e.preventDefault();window.__PC_SHOWEND=!window.__PC_SHOWEND;renderPcs()}}
   // ---- quản trị: tạo / sửa / xóa ----
   if(!isAdm)return;
   const F=document.getElementById('pcForm'),$f=id=>document.getElementById(id);
