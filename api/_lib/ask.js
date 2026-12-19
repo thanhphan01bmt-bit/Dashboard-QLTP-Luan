@@ -1,8 +1,32 @@
 // Bot LINE hỏi đáp bằng Claude: khi có người tag bot trong nhóm, gửi câu hỏi + số liệu dashboard cho Claude rồi trả lời.
 // Cần biến môi trường trên Vercel: ANTHROPIC_API_KEY (tạo ở console.anthropic.com).
-// Tùy chọn: ANTHROPIC_MODEL (mặc định claude-haiku-5-5), LINE_ASK_LIMIT (số câu mỗi người mỗi ngày, mặc định 20).
+// Tùy chọn: ANTHROPIC_MODEL (mặc định claude-haiku-5-5), LINE_ASK_LIMIT (số câu mỗi người mỗi ngày, mặc định 20),
+//           LINE_ASK_WEB (số lần tra web tối đa mỗi câu, mặc định 3; 0 = tắt tra web).
+// Tài liệu nội bộ: đặt file .md / .txt trong thư mục kb/ ở gốc dự án (xem kb/README.md).
+// Bot nhớ tối đa 6 lượt hỏi đáp gần nhất của mỗi nhóm trong 3 giờ (lưu ở Blob line/hist/<mã nhóm>.json).
+import { promises as fs } from 'node:fs';
 import { base, warnings, vnNow } from './summary.js';
 import { readJSON, writeJSON } from './store.js';
+
+// ---- tài liệu nội bộ (thư mục kb/) ----
+let KB = null;
+export async function loadKB() {
+  if (KB != null) return KB;
+  const dir = new URL('../../kb/', import.meta.url);
+  let parts = [];
+  try {
+    const names = (await fs.readdir(dir)).filter((n) => /\.(md|txt)$/i.test(n) && !/^readme/i.test(n)).sort();
+    for (const n of names) { const t = (await fs.readFile(new URL(n, dir), 'utf8')).trim(); if (t) parts.push(`### Tài liệu: ${n.replace(/\.(md|txt)$/i, '')}\n${t}`); }
+  } catch (e) { if (e.code !== 'ENOENT') console.error('kb', e); }
+  KB = parts.join('\n\n').slice(0, 200000);
+  return KB;
+}
+
+// ---- nhớ vài lượt hỏi đáp gần nhất của nhóm ----
+const HIST_N = 6, HIST_MS = 3 * 3600e3;
+const histKey = (gid) => `line/hist/${String(gid).replace(/[^A-Za-z0-9]/g, '')}.json`;
+async function histGet(gid) { if (!gid) return []; try { const h = await readJSON(histKey(gid)); return (Array.isArray(h) ? h : []).filter((x) => Date.now() - x.at < HIST_MS).slice(-HIST_N); } catch { return []; } }
+async function histAdd(gid, old, item) { if (!gid) return; try { await writeJSON(histKey(gid), [...old, item].slice(-HIST_N)); } catch (e) { console.error('hist', e); } }
 
 const nf = (d) => new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: d });
 const f1 = nf(1);
@@ -87,7 +111,11 @@ export function buildContext(data, meta) {
 const RULES = `Bạn là trợ lý số liệu của nhóm LINE khu vực QLTP Luân (chuỗi siêu thị Bách Hóa Xanh). Người hỏi là quản lý siêu thị và quản lý khu vực.
 Quy tắc:
 - Trả lời bằng tiếng Việt, ngắn gọn, đi thẳng vào câu hỏi (thường dưới 120 chữ, tối đa khoảng 15 dòng).
-- Chỉ dùng số liệu trong phần SỐ LIỆU DASHBOARD bên dưới. Không có số liệu thì nói rõ là dashboard chưa có, tuyệt đối không bịa số.
+- Số liệu doanh thu, hủy, trứng, thi đua, tồn kho của khu vực: chỉ dùng phần SỐ LIỆU DASHBOARD. Không có thì nói rõ là dashboard chưa có, tuyệt đối không bịa số.
+- Quy trình, chính sách, chương trình khuyến mãi (CTKM), quy định của Bách Hóa Xanh: chỉ trả lời theo phần TÀI LIỆU NỘI BỘ (nếu có), nói rõ dựa trên tài liệu nào. Tài liệu không có thì nói chưa có tài liệu về việc này, khuyên hỏi quản lý khu vực; không đoán, không lấy thông tin từ web cho các câu này.
+- Thông tin bên ngoài cần cập nhật (thời tiết, tin tức, giá thị trường, ngày lễ…): được dùng công cụ tra web, chỉ khi thật cần; trả lời ngắn và ghi nguồn ở cuối (tên trang).
+- Kiến thức chung (bảo quản hàng tươi, trưng bày, bán hàng, soạn tin nhắn…) thì trả lời bằng hiểu biết của bạn.
+- Các tin trước trong cuộc trò chuyện là những lượt hỏi đáp gần đây trong nhóm (có thể của người khác); dùng để hiểu câu hỏi nối tiếp như "còn siêu thị kia thì sao".
 - Ghi rõ số liệu của ngày nào. Tiền ghi dạng "123,4 tr".
 - Tin nhắn LINE không hiển thị markdown: không dùng **, #, bảng; muốn liệt kê thì dùng dòng bắt đầu bằng "• " hoặc số thứ tự.
 - Được góp ý ngắn cách đẩy doanh số, giảm hủy khi người hỏi cần, giọng thân thiện, tích cực, không chê trách cá nhân.
@@ -104,25 +132,48 @@ export async function askQuota(uid) {
   return { ok: true, n, lim };
 }
 
-export async function askClaude(question, data, meta, who = '') {
+export async function askClaude(question, data, meta, who = '', gid = '') {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return 'Bot chưa được kết nối Claude (thiếu ANTHROPIC_API_KEY trên Vercel).';
   const ctx = data ? buildContext(data, meta) : 'Dashboard chưa có số liệu.';
+  const [kb, hist] = await Promise.all([loadKB(), histGet(gid)]);
   const t = vnNow();
-  const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 45000);
+  const system = [{ type: 'text', text: RULES }];
+  system.push({ type: 'text', text: `TÀI LIỆU NỘI BỘ:\n${kb || '(Chưa có tài liệu nội bộ nào.)'}`, cache_control: { type: 'ephemeral' } });
+  system.push({ type: 'text', text: `Bây giờ là ${t.hm} ngày ${t.d}/${t.m}/${t.y} (giờ Việt Nam).\n\nSỐ LIỆU DASHBOARD:\n${ctx}` });
+  const messages = [];
+  for (const h of hist) { messages.push({ role: 'user', content: `${h.who ? h.who + ' hỏi: ' : ''}${h.q}` }, { role: 'assistant', content: h.a }); }
+  const q = `${who ? who + ' hỏi: ' : ''}${question}`;
+  messages.push({ role: 'user', content: q });
+  const webN = Math.max(0, +(process.env.LINE_ASK_WEB ?? 3) || 0);
+  const tools = webN ? [{ type: 'web_search_20250305', name: 'web_search', max_uses: webN, user_location: { type: 'approximate', country: 'VN', timezone: 'Asia/Ho_Chi_Minh', city: process.env.LINE_ASK_CITY || 'Ho Chi Minh City' } }] : undefined;
+  const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 50000);
   try {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST', signal: ac.signal,
-      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({
-        model: process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5', max_tokens: 700,
-        system: [{ type: 'text', text: RULES }, { type: 'text', text: `Bây giờ là ${t.hm} ngày ${t.d}/${t.m}/${t.y} (giờ Việt Nam).\n\nSỐ LIỆU DASHBOARD:\n${ctx}`, cache_control: { type: 'ephemeral' } }],
-        messages: [{ role: 'user', content: `${who ? who + ' hỏi: ' : ''}${question}` }],
-      }),
-    });
-    if (!r.ok) { console.error('Claude API', r.status, await r.text().catch(() => '')); return r.status === 429 || r.status === 529 ? 'Claude đang bận, bạn hỏi lại sau ít phút nhé.' : 'Bot chưa trả lời được (lỗi kết nối Claude). Quản trị xem log trên Vercel.'; }
-    const j = await r.json();
-    const txt = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim();
-    return (txt || 'Bot chưa có câu trả lời.').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#+\s*/gm, '').slice(0, 4900);
+    let j = null, texts = [], urls = new Map();
+    for (let step = 0; step < 3; step++) {
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST', signal: ac.signal,
+        headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+        body: JSON.stringify({ model: process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5', max_tokens: 1000, system, messages, ...(tools ? { tools } : {}) }),
+      });
+      if (!r.ok) {
+        const body = await r.text().catch(() => '');
+        console.error('Claude API', r.status, body);
+        if (r.status === 429 || r.status === 529) return 'Claude đang bận, bạn hỏi lại sau ít phút nhé.';
+        if (r.status === 400 && /credit|balance/i.test(body)) return 'Tài khoản Claude API đã hết credit, quản trị nạp thêm giúp nhé.';
+        return 'Bot chưa trả lời được (lỗi kết nối Claude). Quản trị xem log trên Vercel.';
+      }
+      j = await r.json();
+      for (const c of j.content || []) if (c.type === 'text') { texts.push(c.text); for (const ci of c.citations || []) if (ci.url && !urls.has(ci.url)) urls.set(ci.url, ci.title || ''); }
+      // tra web nhiều bước: API trả pause_turn thì gửi tiếp để Claude làm nốt
+      if (j.stop_reason !== 'pause_turn') break;
+      messages.push({ role: 'assistant', content: j.content }); texts = [];
+    }
+    let txt = texts.join('').trim().replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#+\s*/gm, '');
+    if (!txt) txt = 'Bot chưa có câu trả lời.';
+    if (urls.size && !/nguồn/i.test(txt.slice(-200))) txt += '\n\nNguồn: ' + [...urls.keys()].slice(0, 3).map((u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } }).join(', ');
+    txt = txt.slice(0, 4900);
+    await histAdd(gid, hist, { at: Date.now(), who, q: String(question).slice(0, 500), a: txt.slice(0, 1500) });
+    return txt;
   } catch (e) { console.error('Claude', e); return 'Bot trả lời quá lâu, bạn hỏi lại giúp nhé.'; } finally { clearTimeout(timer); }
 }

@@ -4,7 +4,8 @@
 // Gõ "menu" (hoặc "bc", "báo cáo") để hiện menu Mục tiêu ngày: bấm 1 mục thì bot gửi ảnh mục đó (ảnh tạo mỗi lần lưu số liệu).
 // Quản lý tự đăng ký 1 lần trong nhóm: "dt dk <mã siêu thị hoặc user QL>" → bot tag tên khi siêu thị cần nhắc (Hủy thủy hải sản / Bán trứng, từ 21h).
 // "dt huy dk": bỏ đăng ký của mình · "dt ds": xem siêu thị nào đã / chưa có quản lý đăng ký.
-// Tag bot kèm câu hỏi (ví dụ "@Bot hôm nay ST nào hủy thủy hải sản cao nhất?") → Claude trả lời dựa trên số liệu dashboard (xem _lib/ask.js).
+// Tag bot kèm câu hỏi (ví dụ "@Bot hôm nay ST nào hủy thủy hải sản cao nhất?") → Claude trả lời dựa trên số liệu dashboard,
+// tài liệu nội bộ trong thư mục kb/, tra web khi cần, và nhớ vài lượt hỏi đáp gần nhất của nhóm (xem _lib/ask.js).
 // "dt tk": thống kê (top 5) từ đầu tháng số ngày mỗi siêu thị rơi vào diện bị nhắc tên (hủy thủy hải sản > 5%, bán trứng 3 ngày liền < 100%).
 import crypto from 'node:crypto';
 import { json } from './_lib/auth.js';
@@ -233,8 +234,12 @@ export default {
           const qt = await askQuota(src.userId);
           if (!qt.ok) { await replyRaw(token, ev.replyToken, [quote(`Hôm nay bạn đã hỏi đủ ${qt.lim} câu, mai hỏi tiếp nhé. (Gõ "menu" để xem ảnh Mục tiêu ngày.)`)]); continue; }
           const [doc, nm] = await Promise.all([readJSON('data/current.json'), src.userId ? lineName(token, src) : '']);
-          const ans = await askClaude(q.slice(0, 1000), doc && doc.data, doc && doc.meta, nm);
-          await replyRaw(token, ev.replyToken, [quote(ans)]);
+          const ans = await askClaude(q.slice(0, 1000), doc && doc.data, doc && doc.meta, nm, id);
+          // trả lời lâu (tra web) có thể làm mã trả lời hết hạn: khi đó gửi thẳng vào nhóm
+          if (!(await replyRaw(token, ev.replyToken, [quote(ans)]))) {
+            const r = await fetch('https://api.line.me/v2/bot/message/push', { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ to: id, messages: [quote(ans)] }) });
+            if (!r.ok) console.error('LINE push ask', r.status, await r.text().catch(() => ''));
+          }
           continue;
         }
         if (!allow.includes(id)) { await reply(token, ev.replyToken, 'Nhóm này chưa được cấp quyền xem doanh thu. Gõ "dt id" để lấy mã nhóm rồi gửi quản trị dashboard.'); continue; }
