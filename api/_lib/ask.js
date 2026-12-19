@@ -146,22 +146,30 @@ export async function askClaude(question, data, meta, who = '', gid = '') {
   const q = `${who ? who + ' hỏi: ' : ''}${question}`;
   messages.push({ role: 'user', content: q });
   const webN = Math.max(0, +(process.env.LINE_ASK_WEB ?? 3) || 0);
-  const tools = webN ? [{ type: 'web_search_20250305', name: 'web_search', max_uses: webN, user_location: { type: 'approximate', country: 'VN', timezone: 'Asia/Ho_Chi_Minh', city: process.env.LINE_ASK_CITY || 'Ho Chi Minh City' } }] : undefined;
+  const tools = webN ? [{ type: 'web_search_20250305', name: 'web_search', max_uses: webN, user_location: { type: 'approximate', timezone: 'Asia/Ho_Chi_Minh', city: process.env.LINE_ASK_CITY || 'Ho Chi Minh City' } }] : undefined;
   const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 50000);
+  // thử lần lượt: model cài đặt → các model dự phòng; lỗi do công cụ tra web thì thử lại không tra web
+  const models = [...new Set([process.env.ANTHROPIC_MODEL, 'claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-haiku-4-5'].filter(Boolean))];
+  let mi = 0, useWeb = !!tools;
   try {
     let j = null, texts = [], urls = new Map();
-    for (let step = 0; step < 3; step++) {
+    for (let step = 0; step < 6; step++) {
       const r = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST', signal: ac.signal,
         headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-        body: JSON.stringify({ model: process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5', max_tokens: 1000, system, messages, ...(tools ? { tools } : {}) }),
+        body: JSON.stringify({ model: models[mi], max_tokens: 1000, system, messages, ...(useWeb ? { tools } : {}) }),
       });
       if (!r.ok) {
         const body = await r.text().catch(() => '');
-        console.error('Claude API', r.status, body);
+        let et = '', em = ''; try { const e = JSON.parse(body).error || {}; et = e.type || ''; em = e.message || ''; } catch { }
+        console.error('Claude API', r.status, models[mi], useWeb ? 'web' : 'noweb', body);
+        if (r.status === 404 && /model/i.test(em) && mi < models.length - 1) { mi++; continue; }
+        if (r.status === 400 && useWeb && /tool|web.?search|location|country/i.test(em)) { if (tools[0].user_location) delete tools[0].user_location; else useWeb = false; continue; }
         if (r.status === 429 || r.status === 529) return 'Claude đang bận, bạn hỏi lại sau ít phút nhé.';
-        if (r.status === 400 && /credit|balance/i.test(body)) return 'Tài khoản Claude API đã hết credit, quản trị nạp thêm giúp nhé.';
-        return 'Bot chưa trả lời được (lỗi kết nối Claude). Quản trị xem log trên Vercel.';
+        if (/credit|balance|billing/i.test(em)) return 'Tài khoản Claude API chưa có / đã hết credit. Quản trị vào platform.claude.com → Billing để nạp thêm nhé.';
+        if (r.status === 401) return 'API key Claude không đúng (lỗi 401). Quản trị kiểm tra lại biến ANTHROPIC_API_KEY trên Vercel rồi Redeploy.';
+        if (r.status === 403) return `Tài khoản Claude API chưa được phép dùng (lỗi 403: ${em.slice(0, 150)}).`;
+        return `Bot chưa trả lời được (lỗi Claude ${r.status}${et ? ' ' + et : ''}${em ? ': ' + em.slice(0, 200) : ''}).`;
       }
       j = await r.json();
       for (const c of j.content || []) if (c.type === 'text') { texts.push(c.text); for (const ci of c.citations || []) if (ci.url && !urls.has(ci.url)) urls.set(ci.url, ci.title || ''); }
