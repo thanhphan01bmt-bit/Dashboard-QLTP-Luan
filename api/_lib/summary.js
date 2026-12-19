@@ -16,7 +16,7 @@ export function vnNow(at = Date.now()) {
 const addDays = (t, n) => vnNow(Date.UTC(t.y, t.m - 1, t.d) - 7 * 3600e3 + 12 * 3600e3 + n * 864e5);
 const dm = (t) => `${t.d}/${t.m}`;
 
-function base(data, meta) {
+export function base(data, meta) {
   const D = data;
   const M = D.cur.m, Y = D.cur.y, DIM = dimOf(Y, M), PM = D.prev.m, PDIM = dimOf(D.prev.y, PM), d9 = D.sep.days;
   const g = (+D.goalPct || 0) / 100;

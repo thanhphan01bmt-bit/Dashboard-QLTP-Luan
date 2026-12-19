@@ -4,12 +4,17 @@
 // Gõ "menu" (hoặc "bc", "báo cáo") để hiện menu Mục tiêu ngày: bấm 1 mục thì bot gửi ảnh mục đó (ảnh tạo mỗi lần lưu số liệu).
 // Quản lý tự đăng ký 1 lần trong nhóm: "dt dk <mã siêu thị hoặc user QL>" → bot tag tên khi siêu thị cần nhắc (Hủy thủy hải sản / Bán trứng, từ 21h).
 // "dt huy dk": bỏ đăng ký của mình · "dt ds": xem siêu thị nào đã / chưa có quản lý đăng ký.
+// Tag bot kèm câu hỏi (ví dụ "@Bot hôm nay ST nào hủy thủy hải sản cao nhất?") → Claude trả lời dựa trên số liệu dashboard (xem _lib/ask.js).
 // "dt tk": thống kê (top 5) từ đầu tháng số ngày mỗi siêu thị rơi vào diện bị nhắc tên (hủy thủy hải sản > 5%, bán trứng 3 ngày liền < 100%).
 import crypto from 'node:crypto';
 import { json } from './_lib/auth.js';
 import { readJSON, writeJSON, useRequest } from './_lib/store.js';
 import { areaReply, vnNow } from './_lib/summary.js';
 import { IMG_KEYS, imgMeta, imgUrl } from './img.js';
+import { askClaude, askQuota } from './_lib/ask.js';
+
+// hỏi Claude có thể mất vài giây
+export const maxDuration = 60;
 
 const ASK = /^(dt|doanh thu|\/dt)$/i;
 const MENU = /^(menu|bc|bao cao|\/menu)$/;
@@ -172,8 +177,13 @@ export default {
           continue;
         }
         if (ev.type !== 'message' || !ev.message || ev.message.type !== 'text' || !ev.replyToken) continue;
-        const t = String(ev.message.text || '').trim().toLowerCase().replace(/\s+/g, ' ');
         const src = ev.source || {}, id = src.groupId || src.roomId || src.userId || '', grp = !!(src.groupId || src.roomId);
+        // có tag bot không: bỏ phần tag ra khỏi câu, phần còn lại là câu hỏi (hoặc lệnh như dt, menu)
+        let txt = String(ev.message.text || '');
+        const self = (((ev.message.mention || {}).mentionees) || []).filter((m) => m.isSelf && m.type !== 'all');
+        const tagged = grp && self.length > 0;
+        if (tagged) self.slice().sort((a, b) => b.index - a.index).forEach((m) => { txt = txt.slice(0, m.index) + txt.slice(m.index + m.length); });
+        const t = txt.trim().toLowerCase().replace(/\s+/g, ' ');
         if (t === 'dt id') { await reply(token, ev.replyToken, `Mã của nhóm / cuộc trò chuyện này:\n${id}\n\nGửi mã này cho quản trị dashboard để thêm vào LINE_GROUPS.${src.userId ? `\n\nMã LINE của bạn (điền vào cột LINE trong file Base để bot tag tên bạn):\n${src.userId}` : ''}`); continue; }
         // đăng ký / bỏ đăng ký / danh sách đăng ký quản lý (chỉ trong nhóm được cấp quyền)
         const tn = noAcc(t), dk = tn.match(/^dt (dk|dang ky)\s+(.+)$/), huy = /^dt huy( dk| dang ky)?$/.test(tn), ds = /^dt (ds|danh sach)$/.test(tn), tk = /^dt (tk|thong ke)$/.test(tn);
@@ -213,7 +223,20 @@ export default {
           continue;
         }
         const isMenu = MENU.test(noAcc(t));
-        if (!ASK.test(t) && !isMenu) continue;
+        if (!ASK.test(t) && !isMenu) {
+          if (!tagged) continue;
+          // hỏi Claude (ai trong nhóm cũng hỏi được, chỉ nhóm đã cấp quyền)
+          if (!allow.includes(id)) { await reply(token, ev.replyToken, 'Nhóm này chưa được cấp quyền xem doanh thu. Gõ "dt id" để lấy mã nhóm rồi gửi quản trị dashboard.'); continue; }
+          const q = txt.trim();
+          const quote = (text) => ({ type: 'text', text, ...(ev.message.quoteToken ? { quoteToken: ev.message.quoteToken } : {}) });
+          if (q.length < 2) { await replyRaw(token, ev.replyToken, [quote('Bạn tag bot kèm câu hỏi nhé, ví dụ: "@Bot hôm nay siêu thị nào đạt mục tiêu?" hoặc "@Bot ST nào hủy thủy hải sản cao nhất?"')]); continue; }
+          const qt = await askQuota(src.userId);
+          if (!qt.ok) { await replyRaw(token, ev.replyToken, [quote(`Hôm nay bạn đã hỏi đủ ${qt.lim} câu, mai hỏi tiếp nhé. (Gõ "menu" để xem ảnh Mục tiêu ngày.)`)]); continue; }
+          const [doc, nm] = await Promise.all([readJSON('data/current.json'), src.userId ? lineName(token, src) : '']);
+          const ans = await askClaude(q.slice(0, 1000), doc && doc.data, doc && doc.meta, nm);
+          await replyRaw(token, ev.replyToken, [quote(ans)]);
+          continue;
+        }
         if (!allow.includes(id)) { await reply(token, ev.replyToken, 'Nhóm này chưa được cấp quyền xem doanh thu. Gõ "dt id" để lấy mã nhóm rồi gửi quản trị dashboard.'); continue; }
         if (isMenu) { await reply(token, ev.replyToken, menuMsg(), grp); continue; }
         const doc = await readJSON('data/current.json');
