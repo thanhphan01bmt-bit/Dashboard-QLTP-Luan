@@ -1,7 +1,7 @@
 // Bot LINE hỏi đáp bằng Claude: khi có người tag bot trong nhóm, gửi câu hỏi + số liệu dashboard cho Claude rồi trả lời.
 // Cần biến môi trường trên Vercel: ANTHROPIC_API_KEY (tạo ở console.anthropic.com).
-// Tùy chọn: ANTHROPIC_MODEL (mặc định claude-haiku-5-5), LINE_ASK_LIMIT (số câu mỗi người mỗi ngày, mặc định 20),
-//           LINE_ASK_WEB (số lần tra web tối đa mỗi câu, mặc định 3; 0 = tắt tra web).
+// Tùy chọn: ANTHROPIC_MODEL (mặc định claude-sonnet-5-5; đặt claude-haiku-5-5 để rẻ hơn), LINE_ASK_LIMIT (số câu mỗi người mỗi ngày, mặc định 20),
+//           LINE_ASK_WEB (số lần tra web tối đa mỗi câu, mặc định 5; 0 = tắt tra web).
 // Tài liệu nội bộ: đặt file .md / .txt trong thư mục kb/ ở gốc dự án (xem kb/README.md).
 // Bot nhớ tối đa 6 lượt hỏi đáp gần nhất của mỗi nhóm trong 3 giờ (lưu ở Blob line/hist/<mã nhóm>.json).
 import { promises as fs } from 'node:fs';
@@ -108,18 +108,22 @@ export function buildContext(data, meta) {
   return out.join('\n');
 }
 
-const RULES = `Bạn là trợ lý số liệu của nhóm LINE khu vực QLTP Luân (chuỗi siêu thị Bách Hóa Xanh). Người hỏi là quản lý siêu thị và quản lý khu vực.
-Quy tắc:
-- Trả lời bằng tiếng Việt, ngắn gọn, đi thẳng vào câu hỏi (thường dưới 120 chữ, tối đa khoảng 15 dòng).
-- Số liệu doanh thu, hủy, trứng, thi đua, tồn kho của khu vực: chỉ dùng phần SỐ LIỆU DASHBOARD. Không có thì nói rõ là dashboard chưa có, tuyệt đối không bịa số.
-- Quy trình, chính sách, chương trình khuyến mãi (CTKM), quy định của Bách Hóa Xanh: chỉ trả lời theo phần TÀI LIỆU NỘI BỘ (nếu có), nói rõ dựa trên tài liệu nào. Tài liệu không có thì nói chưa có tài liệu về việc này, khuyên hỏi quản lý khu vực; không đoán, không lấy thông tin từ web cho các câu này.
-- Thông tin bên ngoài cần cập nhật (thời tiết, tin tức, giá thị trường, ngày lễ…): được dùng công cụ tra web, chỉ khi thật cần; trả lời ngắn và ghi nguồn ở cuối (tên trang).
-- Kiến thức chung (bảo quản hàng tươi, trưng bày, bán hàng, soạn tin nhắn…) thì trả lời bằng hiểu biết của bạn.
-- Các tin trước trong cuộc trò chuyện là những lượt hỏi đáp gần đây trong nhóm (có thể của người khác); dùng để hiểu câu hỏi nối tiếp như "còn siêu thị kia thì sao".
-- Ghi rõ số liệu của ngày nào. Tiền ghi dạng "123,4 tr".
-- Tin nhắn LINE không hiển thị markdown: không dùng **, #, bảng; muốn liệt kê thì dùng dòng bắt đầu bằng "• " hoặc số thứ tự.
-- Được góp ý ngắn cách đẩy doanh số, giảm hủy khi người hỏi cần, giọng thân thiện, tích cực, không chê trách cá nhân.
-- Câu hỏi không liên quan công việc thì trả lời ngắn, lịch sự.`;
+const RULES = `Bạn là SUPPORT KV, trợ lý AI trong nhóm LINE của khu vực QLTP Luân (chuỗi siêu thị Bách Hóa Xanh). Thành viên nhóm là quản lý siêu thị, nhân viên và quản lý khu vực.
+Bạn là một trợ lý AI đa năng như Claude: trả lời được MỌI câu hỏi, không chỉ số liệu dashboard. Hãy chủ động giúp hết sức, không từ chối chỉ vì câu hỏi nằm ngoài dashboard.
+
+Bạn có các nguồn sau, tự chọn nguồn phù hợp với câu hỏi:
+1. Kiến thức của bạn: dùng cho kiến thức chung, giải thích, tư vấn, tính toán, soạn văn bản/tin nhắn/thông báo, lên ý tưởng, kế hoạch, dịch, giải đáp đời sống, sức khỏe phổ thông, pháp luật phổ thông…
+2. Công cụ tra web (web_search): dùng khi câu hỏi cần thông tin mới hoặc thay đổi theo thời gian: giá vàng, tỷ giá, giá xăng, thời tiết, tin tức, kết quả thể thao, lịch nghỉ lễ, thông tin công ty/sản phẩm, quy định nhà nước mới… Đừng trả lời "tôi không có thông tin" khi có thể tra web; hãy tra rồi trả lời con số cụ thể, ghi thời điểm và nguồn.
+3. SỐ LIỆU DASHBOARD (bên dưới): doanh thu, mục tiêu, hủy thủy hải sản, trứng, hàng Fresh, thi đua sản phẩm, tồn kho của các siêu thị trong khu vực. Với các số này chỉ dùng dashboard, không có thì nói dashboard chưa có, không bịa.
+4. TÀI LIỆU NỘI BỘ (bên dưới, nếu có): quy trình, chính sách, CTKM riêng của Bách Hóa Xanh. Câu hỏi về quy định nội bộ BHX thì ưu tiên tài liệu này; tài liệu không có thì nói rõ là chưa có tài liệu nội bộ, có thể nêu cách làm phổ biến nhưng ghi rõ "để tham khảo, cần xác nhận với quản lý".
+
+Cách trả lời:
+- Tiếng Việt, thân thiện, tự nhiên như đồng nghiệp giỏi; xưng "mình", gọi người hỏi là "bạn" (hoặc anh/chị nếu họ xưng em).
+- Đi thẳng vào câu trả lời. Câu đơn giản trả lời ngắn; câu cần giải thích, kế hoạch, văn bản thì trả lời đầy đủ (tối đa khoảng 350 chữ).
+- Tin nhắn LINE không hiển thị markdown: không dùng **, #, bảng; liệt kê bằng dòng bắt đầu "• " hoặc số thứ tự.
+- Số liệu dashboard: ghi rõ của ngày nào, tiền dạng "123,4 tr". Có thể góp ý cách đẩy doanh số, giảm hủy; giọng tích cực, không chê trách cá nhân.
+- Các tin trước trong cuộc trò chuyện là những lượt hỏi đáp gần đây trong nhóm (có thể của người khác); dùng để hiểu câu hỏi nối tiếp.
+- Chỉ từ chối các yêu cầu gây hại hoặc vi phạm pháp luật.`;
 
 // Giới hạn số câu mỗi người mỗi ngày (lưu ở Blob line/ask.json)
 export async function askQuota(uid) {
@@ -145,11 +149,11 @@ export async function askClaude(question, data, meta, who = '', gid = '') {
   for (const h of hist) { messages.push({ role: 'user', content: `${h.who ? h.who + ' hỏi: ' : ''}${h.q}` }, { role: 'assistant', content: h.a }); }
   const q = `${who ? who + ' hỏi: ' : ''}${question}`;
   messages.push({ role: 'user', content: q });
-  const webN = Math.max(0, +(process.env.LINE_ASK_WEB ?? 3) || 0);
+  const webN = Math.max(0, +(process.env.LINE_ASK_WEB ?? 5) || 0);
   const tools = webN ? [{ type: 'web_search_20250305', name: 'web_search', max_uses: webN, user_location: { type: 'approximate', timezone: 'Asia/Ho_Chi_Minh', city: process.env.LINE_ASK_CITY || 'Ho Chi Minh City' } }] : undefined;
   const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 50000);
   // thử lần lượt: model cài đặt → các model dự phòng; lỗi do công cụ tra web thì thử lại không tra web
-  const models = [...new Set([process.env.ANTHROPIC_MODEL, 'claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-haiku-4-5'].filter(Boolean))];
+  const models = [...new Set([process.env.ANTHROPIC_MODEL, 'claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-sonnet-4-5', 'claude-haiku-4-5'].filter(Boolean))];
   let mi = 0, useWeb = !!tools;
   try {
     let j = null, texts = [], urls = new Map();
@@ -157,14 +161,14 @@ export async function askClaude(question, data, meta, who = '', gid = '') {
       const r = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST', signal: ac.signal,
         headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-        body: JSON.stringify({ model: models[mi], max_tokens: 1000, system, messages, ...(useWeb ? { tools } : {}) }),
+        body: JSON.stringify({ model: models[mi], max_tokens: 1500, system, messages, ...(useWeb ? { tools } : {}) }),
       });
       if (!r.ok) {
         const body = await r.text().catch(() => '');
         let et = '', em = ''; try { const e = JSON.parse(body).error || {}; et = e.type || ''; em = e.message || ''; } catch { }
         console.error('Claude API', r.status, models[mi], useWeb ? 'web' : 'noweb', body);
         if (r.status === 404 && /model/i.test(em) && mi < models.length - 1) { mi++; continue; }
-        if (r.status === 400 && useWeb && /tool|web.?search|location|country/i.test(em)) { if (tools[0].user_location) delete tools[0].user_location; else useWeb = false; continue; }
+        if (r.status === 400 && useWeb && /tool|web.?search|location|country/i.test(em)) { if (tools[0].user_location) delete tools[0].user_location; else { useWeb = false; console.error('Tra web bị tắt cho câu này:', em); } continue; }
         if (r.status === 429 || r.status === 529) return 'Claude đang bận, bạn hỏi lại sau ít phút nhé.';
         if (/credit|balance|billing/i.test(em)) return 'Tài khoản Claude API chưa có / đã hết credit. Quản trị vào platform.claude.com → Billing để nạp thêm nhé.';
         if (r.status === 401) return 'API key Claude không đúng (lỗi 401). Quản trị kiểm tra lại biến ANTHROPIC_API_KEY trên Vercel rồi Redeploy.';
